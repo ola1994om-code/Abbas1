@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>أبو حسام - إدارة الطلبات والزبائن</title>
+<title>شركة عباس للزجاج - إدارة الطلبات والزبائن</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
 :root{--primary:#1e3a8a;--secondary:#3b82f6;--bg:#f3f4f6;--text:#1f2937;--labor-color:#ca8a04;--comp-color:#dc2626}
 body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg);color:var(--text);margin:0}
@@ -64,14 +65,14 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:1000;justify-content:center;align-items:center;padding:10px;box-sizing:border-box;overflow-y:auto}
 #fixed-preview-modal{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:#cbd5e1;z-index:9999;flex-direction:column;overflow:hidden}
 .preview-top-bar{background:#1e3a8a;width:100%;flex-shrink:0;padding:10px;box-sizing:border-box;box-shadow:0 2px 5px rgba(0,0,0,.3);z-index:10}
-.btn-print-preview,.btn-close-preview{color:#fff;border:none;padding:8px 15px;font-size:1rem;border-radius:4px;font-weight:bold;cursor:pointer;margin:0;flex:1}
+.btn-print-preview,.btn-close-preview{color:#fff;border:none;padding:9px 14px;font-size:1rem;border-radius:4px;font-weight:bold;cursor:pointer;margin:0;flex:1}
 .btn-print-preview{background:#059669}.btn-close-preview{background:#ef4444}
 .top-bar-nav{display:flex;justify-content:space-between;align-items:center;background:#1e40af;padding:6px 10px;border-radius:4px;gap:5px}
 .top-bar-nav button{background:#3b82f6;color:#fff;border:none;padding:6px 10px;font-size:.95rem;border-radius:4px;font-weight:bold;cursor:pointer;flex:1;margin:0}
 .top-bar-nav button:disabled{background:#9ca3af;cursor:not-allowed}
 .top-bar-nav span{color:#fff;font-weight:bold;font-size:.95rem;text-align:center;flex:1.5;white-space:pre-line}
-.preview-body-container{flex:1;position:relative;overflow:hidden;width:100%}
-#preview-scale-wrapper{background:#fff;border-radius:8px;width:450px;padding:15px;box-shadow:0 10px 25px rgba(0,0,0,.4);box-sizing:border-box;display:flex;flex-direction:column;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transform-origin:center center}
+.preview-body-container{flex:1;position:relative;overflow-y:auto;overflow-x:hidden;width:100%;-webkit-overflow-scrolling:touch}
+#preview-scale-wrapper{background:#fff;border-radius:8px;width:450px;padding:15px;box-shadow:0 10px 25px rgba(0,0,0,.4);box-sizing:border-box;display:flex;flex-direction:column;position:relative;margin:16px auto;max-width:calc(100% - 20px)}
 #print-area{display:none}
 .a4-page,.labels-page{background:#fff;width:21cm;min-height:29.7cm;margin:0 auto 20px;padding:1.5cm;box-shadow:0 5px 15px rgba(0,0,0,.3);box-sizing:border-box;direction:rtl;font-family:'Segoe UI',Tahoma,Arial,sans-serif;position:relative;page-break-after:always}
 .invoice-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1e3a8a;padding-bottom:15px;margin-bottom:20px}
@@ -99,15 +100,34 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 .comp-order-banner{background:#fef2f2!important;border:2px solid #dc2626;color:#991b1b!important;padding:8px 12px;border-radius:8px;text-align:center;font-weight:900;font-size:1.05rem;margin-bottom:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .comp-order-reason-text{margin-top:6px;padding-top:6px;border-top:1px dashed #fca5a5;color:#7f1d1d!important;font-size:.98rem;font-weight:bold}
 .paused-order-banner{background:#dc2626!important;color:#fff!important;padding:8px 12px;border-radius:8px;text-align:center;font-weight:900;font-size:1.05rem;margin-bottom:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.label-stages-box{background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:5px;padding:4px 6px;font-size:11.5px;font-weight:900;text-align:center;line-height:1.35;margin-top:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.qr-clean-card{margin-top:8px;border:1.5px solid #0f172a;border-radius:10px;padding:7px 8px;background:#f8fafc;display:flex;align-items:center;justify-content:space-between;gap:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.qr-clean-meta{flex:1;text-align:right;line-height:1.35}
+.qr-clean-title{font-size:11.5px;font-weight:900;color:#0f172a}
+.qr-clean-sub{font-size:10px;color:#475569;font-weight:700}
+.qr-clean-box{background:#fff;padding:3px;border-radius:6px;border:1px solid #cbd5e1;line-height:0}
+.delivery-region-box-blue{background:#eff6ff;border:2px solid #2563eb;border-radius:8px;padding:9px 12px;margin-bottom:10px;text-align:center}
+.delivery-region-label-blue{color:#1d4ed8;font-weight:900;font-size:.95rem;margin-bottom:6px}
+.delivery-region-field{width:100%;border:2px solid #2563eb;background:#fff;color:#1e3a8a;font-weight:900;font-size:1.05rem;border-radius:8px;padding:8px 12px;box-sizing:border-box;text-align:center}
+.delivery-region-field:focus{outline:none;border-color:#1d4ed8;box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+.delivery-region-print{background:#eff6ff!important;border:2px solid #2563eb;color:#1e3a8a!important;padding:10px 12px;border-radius:8px;font-weight:900;margin-bottom:12px;font-size:1.1rem;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.customer-stages-banner{background:#eff6ff;border:1.5px solid #93c5fd;color:#1e3a8a;border-radius:8px;padding:8px 10px;margin-bottom:10px;text-align:center;font-weight:800;font-size:.92rem;line-height:1.45}
+.cut-allowance-badge{background:#eff6ff;border:1.5px solid #2563eb;color:#1e3a8a;border-radius:6px;padding:5px 10px;font-weight:900;font-size:.95rem;display:inline-block;margin-bottom:8px}
+#standalone-customer-view{min-height:100vh;background:#f3f4f6;padding:14px;box-sizing:border-box}
+.standalone-card{max-width:620px;margin:0 auto;background:#fff;border-radius:10px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
 @media print{body *{visibility:hidden}#print-area,#print-area *{visibility:visible}#print-area{display:block;position:absolute;left:0;top:0;width:100%;background:none;padding:0;margin:0}.a4-page,.labels-page{box-shadow:none!important;margin:0!important;padding:10px!important;width:100%!important;min-height:auto}.no-print{display:none!important}}
 </style>
 </head>
 <body>
 
+<div id="standalone-customer-view" class="hidden">
+<div class="standalone-card" id="standalone-customer-content">جاري تحميل طلب الزبون...</div>
+</div>
+
 <div id="login-screen">
 <div class="login-box">
 <h2>تسجيل الدخول للمنظومة</h2>
-<p style="color:#4b5563;font-size:.9rem;margin-bottom:1.5rem">يرجى إدخال بيانات حسابك للمتابعة</p>
+<p style="color:#4b5563;font-size:.9rem;margin-bottom:1.5rem">شركة عباس للزجاج — يرجى إدخال بيانات حسابك للمتابعة</p>
 <input type="text" id="login-name" placeholder="اسم المستخدم" autocomplete="username">
 <input type="password" id="login-pass" placeholder="كلمة المرور" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
 <button id="login-btn" onclick="login()" style="font-size:1.1rem;padding:10px">تسجيل الدخول</button>
@@ -116,7 +136,7 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 
 <div id="main-app" class="hidden">
 <header>
-<div id="app-header-title">أبو حسام - إدارة الطلبات</div>
+<div id="app-header-title">شركة عباس للزجاج - إدارة الطلبات</div>
 <div class="header-actions">
 <span id="user-welcome"></span>
 <button class="btn-logout" onclick="logout()">خروج</button>
@@ -197,7 +217,21 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 
 <div style="background:#e0f2fe;padding:15px;border-radius:5px;border:2px solid #bae6fd;margin-bottom:15px">
 <h4 style="margin-top:0;color:#0284c7">1. مواصفات زجاج الطلبية</h4>
-<div class="flex-row"><div><label>هيكل القطعة</label><select id="p-structure" onchange="toggleOrderStructure()"><option value="مفرد">زجاج مفرد</option><option value="دبل فتراج">دبل فتراج</option><option value="تربلكس">تربلكس</option></select></div></div>
+<div class="flex-row">
+<div><label>هيكل القطعة</label><select id="p-structure" onchange="toggleOrderStructure()"><option value="مفرد">زجاج مفرد</option><option value="دبل فتراج">دبل فتراج</option><option value="تربلكس">تربلكس</option></select></div>
+<div>
+<label style="color:#1e3a8a">زيادة القص (ملم)</label>
+<div style="display:flex;gap:6px;align-items:center">
+<select id="g-cut-preset" onchange="syncCutAllowancePreset()" style="flex:1.3;font-weight:bold;border-color:#2563eb">
+<option value="0">بدون زيادة (0)</option>
+<option value="2">2 ملم</option>
+<option value="3" selected>3 ملم</option>
+<option value="custom">مخصص</option>
+</select>
+<input type="number" id="g-cut-allowance" value="3" min="0" max="50" step="0.1" placeholder="ملم" style="flex:1;text-align:center;font-weight:bold;border-color:#2563eb;direction:ltr" oninput="detectCustomCutAllowance()">
+</div>
+</div>
+</div>
 <div style="background:#fff;padding:12px;border-radius:5px;margin-bottom:10px;border:1px solid #7dd3fc">
 <h5 style="margin:0 0 10px;color:#0369a1" id="title-layer1">مواصفات الزجاج (الطبقة الأساسية)</h5>
 <div class="flex-row">
@@ -220,53 +254,35 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 </div>
 
 <div style="background:#fff;padding:12px;border-radius:5px;margin-bottom:10px;border:2px dashed #0284c7">
-<h5 style="margin:0 0 10px;color:#0369a1">الخدمات الإضافية للطلبية (تطبق كإعداد افتراضي)</h5>
-<div class="flex-row" style="margin-bottom:10px"><div><label style="color:#0369a1">نوع الجلخ (لكامل الطلبية)</label><select id="g-p-edge" onchange="syncGlobalServices()"><option value="بدون">بدون جلخ</option><option value="مكنة">جلخ مكنة</option><option value="صاروخ">جلخ صاروخ</option></select></div></div>
+<h5 style="margin:0 0 10px;color:#0369a1">خدمات الطلبية (تطبق على كامل الطلب)</h5>
+<div class="flex-row" style="margin-bottom:10px"><div><label style="color:#0369a1">نوع الجلخ (لكامل الطلبية)</label><select id="g-p-edge"><option value="بدون">بدون جلخ</option><option value="مكنة">جلخ مكنة</option><option value="صاروخ">جلخ صاروخ</option></select></div></div>
 <div class="checkbox-group" style="margin-bottom:0;background:transparent;border:none;padding:0">
-<label style="border:1px solid #d1d5db;background:#f9fafb"><input type="checkbox" id="g-chk-holes" onchange="syncGlobalServices()"> تخريق</label>
-<label style="border:1px solid #d1d5db;background:#f9fafb"><input type="checkbox" id="g-chk-sand" onchange="syncGlobalServices();toggleSandOptions('all')"> رمل</label>
-<label style="border:1px solid #d1d5db;background:#f9fafb"><input type="checkbox" id="g-chk-draw" onchange="syncGlobalServices()"> رسم</label>
-<label style="border:1px solid #d1d5db;background:#f9fafb"><input type="checkbox" id="g-chk-install" onchange="syncGlobalServices();toggleRegionInput()"> تركيب</label>
-<label style="border:1px solid #d1d5db;background:#f9fafb"><input type="checkbox" id="g-chk-delivery" onchange="syncGlobalServices();toggleRegionInput()"> توصيل</label>
+<label style="border:1px solid #d1d5db;background:#f9fafb"><input type="checkbox" id="g-chk-holes"> تخريق</label>
+<label style="border:1px solid #d1d5db;background:#f9fafb"><input type="checkbox" id="g-chk-sand" onchange="toggleSandOptions('global')"> رمل / رسمة</label>
+<label style="border:1px solid #d1d5db;background:#f9fafb"><input type="checkbox" id="g-chk-install" onchange="toggleRegionInput()"> تركيب</label>
 </div>
 <div id="box-global-sand" class="sand-options-box hidden">
-<h6>الرمل لكامل الطلبية:</h6>
+<h6>خيارات الرمل لكامل الطلبية:</h6>
 <div class="flex-row" style="margin-bottom:0">
-<div><label style="color:#9a3412">تغطية الرمل</label><select id="g-sand-coverage" onchange="syncGlobalServices()" style="border-color:#fdba74;font-weight:bold"><option value="كامل">رمل كامل</option><option value="غير كامل">رمل غير كامل</option></select></div>
-<div><label style="color:#9a3412">جهة الرمل</label><select id="g-sand-side" onchange="syncGlobalServices()" style="border-color:#fdba74;font-weight:bold"><option value="وجه">من الوجه</option><option value="خلف">من الخلف</option></select></div>
+<div><label style="color:#9a3412">النوع</label><select id="g-sand-coverage" style="border-color:#fdba74;font-weight:bold"><option value="رسمة">رسمة</option><option value="رمل كامل">رمل كامل</option><option value="خطوط">خطوط</option></select></div>
+<div><label style="color:#9a3412">الجهة</label><select id="g-sand-side" style="border-color:#fdba74;font-weight:bold"><option value="من الوجه">من الوجه</option><option value="من الخلف">من الخلف</option></select></div>
 </div>
 </div>
 </div>
 
-<div id="box-region" class="hidden" style="background:#f0fdf4;padding:12px;border-radius:5px;margin-bottom:10px;border:2px dashed #10b981">
-<label id="region-label-text" style="color:#047857;font-weight:bold;font-size:1.1rem;margin-bottom:10px">يرجى تحديد المنطقة بالتفصيل</label>
-<input type="text" id="order-region" placeholder="مثال: دمشق - المزة - جانب المستشفى..." style="border:1px solid #10b981;font-size:1.1rem">
+<div id="box-region" class="hidden" style="background:#eff6ff;padding:12px;border-radius:5px;margin-bottom:10px;border:2px dashed #2563eb">
+<label id="region-label-text" style="color:#1d4ed8;font-weight:bold;font-size:1.1rem;margin-bottom:10px">منطقة التركيب / التوصيل (اختياري - يمكن تعديلها على طلب التوصيل)</label>
+<input type="text" id="order-region" placeholder="مثال: دمشق - المزة - جانب المستشفى..." style="border:1px solid #2563eb;font-size:1.1rem">
 </div>
 </div>
 
 <div style="background:#f0fdf4;padding:15px;border-radius:5px;border:2px solid #a7f3d0;margin-bottom:15px">
 <h4 style="margin-top:0;color:#047857">2. إضافة القطع</h4>
-<div class="flex-row"><div><label>نوع الجلخ (الحواف)</label><select id="p-edge"><option value="بدون">بدون جلخ</option><option value="مكنة">جلخ مكنة</option><option value="صاروخ">جلخ صاروخ</option></select></div></div>
-<label style="color:#047857">الخدمات لهذه القطعة تحديداً</label>
-<div class="checkbox-group" style="margin-bottom:10px;background:transparent;border:none;padding:0">
-<label style="border:1px solid #d1d5db;background:#fff"><input type="checkbox" id="chk-holes"> تخريق</label>
-<label style="border:1px solid #d1d5db;background:#fff"><input type="checkbox" id="chk-sand" onchange="toggleSandOptions('piece')"> رمل</label>
-<label style="border:1px solid #d1d5db;background:#fff"><input type="checkbox" id="chk-draw"> رسم</label>
-<label style="border:1px solid #d1d5db;background:#fff"><input type="checkbox" id="chk-install" onchange="toggleRegionInput()"> مع تركيب</label>
-<label style="border:1px solid #d1d5db;background:#fff"><input type="checkbox" id="chk-delivery" onchange="toggleRegionInput()"> مع توصيل</label>
-</div>
-<div id="box-piece-sand" class="sand-options-box hidden">
-<h6>الرمل لهذه القطعة:</h6>
-<div class="flex-row" style="margin-bottom:0">
-<div><label style="color:#9a3412">تغطية الرمل</label><select id="p-sand-coverage" style="border-color:#fdba74;font-weight:bold"><option value="كامل">رمل كامل</option><option value="غير كامل">رمل غير كامل</option></select></div>
-<div><label style="color:#9a3412">جهة الرمل</label><select id="p-sand-side" style="border-color:#fdba74;font-weight:bold"><option value="وجه">من الوجه</option><option value="خلف">من الخلف</option></select></div>
-</div>
-</div>
 <div class="flex-row">
 <div><label>الطول (سم)</label><input type="number" id="p-length" placeholder="طول"></div>
 <div><label>العرض (سم)</label><input type="number" id="p-width" placeholder="عرض"></div>
 <div><label>العدد</label><input type="number" id="p-qty" value="1" min="1"></div>
-<div style="flex:2"><label>ملاحظات للمعمل</label><input type="text" id="p-notes" placeholder="مكان التخريق، الرسم..."></div>
+<div style="flex:2"><label>ملاحظات للمعمل</label><input type="text" id="p-notes" placeholder="مكان التخريق، الرسمة..."></div>
 <div style="display:flex;align-items:flex-end"><button onclick="addPieceToTemp()" style="margin:0;background:#047857;height:100%;padding:10px">+ أضف القطعة</button></div>
 </div>
 </div>
@@ -301,15 +317,14 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 <div class="checkbox-group" style="margin-bottom:10px;background:transparent;border:none;padding:0">
 <label style="border:1px solid #d1d5db;background:#fff"><input type="checkbox" id="l-chk-securit"> سيكوريت (فرن)</label>
 <label style="border:1px solid #d1d5db;background:#fff"><input type="checkbox" id="l-chk-holes"> تخريق</label>
-<label style="border:1px solid #d1d5db;background:#fff"><input type="checkbox" id="l-chk-sand" onchange="toggleSandOptions('labor')"> ضرب رمل</label>
-<label style="border:1px solid #d1d5db;background:#fff"><input type="checkbox" id="l-chk-draw"> رسم</label>
+<label style="border:1px solid #d1d5db;background:#fff"><input type="checkbox" id="l-chk-sand" onchange="toggleSandOptions('labor')"> رمل / رسمة</label>
 <label style="border:1px solid #d1d5db;background:#fff"><input type="checkbox" id="l-chk-double"> تطبيق دبل فتراج</label>
 </div>
 <div id="box-labor-sand" class="sand-options-box hidden">
-<h6>الرمل لهذه القطعة:</h6>
+<h6>خيارات الرمل لهذه القطعة:</h6>
 <div class="flex-row" style="margin-bottom:0">
-<div><label style="color:#9a3412">تغطية الرمل</label><select id="l-sand-coverage" style="border-color:#fdba74;font-weight:bold"><option value="كامل">رمل كامل</option><option value="غير كامل">رمل غير كامل</option></select></div>
-<div><label style="color:#9a3412">جهة الرمل</label><select id="l-sand-side" style="border-color:#fdba74;font-weight:bold"><option value="وجه">من الوجه</option><option value="خلف">من الخلف</option></select></div>
+<div><label style="color:#9a3412">النوع</label><select id="l-sand-coverage" style="border-color:#fdba74;font-weight:bold"><option value="رسمة">رسمة</option><option value="رمل كامل">رمل كامل</option><option value="خطوط">خطوط</option></select></div>
+<div><label style="color:#9a3412">الجهة</label><select id="l-sand-side" style="border-color:#fdba74;font-weight:bold"><option value="من الوجه">من الوجه</option><option value="من الخلف">من الخلف</option></select></div>
 </div>
 </div>
 <div class="flex-row">
@@ -334,7 +349,7 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 
 <div id="fixed-preview-modal">
 <div class="preview-top-bar">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px">
 <button onclick="executePrint()" class="btn-print-preview">طباعة الطلب</button>
 <button onclick="closeFixedPreview()" class="btn-close-preview">إغلاق ✕</button>
 </div>
@@ -352,23 +367,89 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 const SUPABASE_URL='https://kxesvjrvbbzgulyuddfv.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_F0Yy4QFZM5y4YkHMtb8YKg_WnOkGJKA';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const DEFAULT_LOGO_SRC='';
 
 let currentOrdersSubTab='current',refreshIntervalId=null,isLoggingIn=false,isSavingOrder=false,isSavingLaborOrder=false,isIssuingComp=false;
+const regionSaveTimers={};
 
-function toEnDigits(str){if(str===null||str===undefined)return '';return String(str).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}
+function toEnDigits(str){if(str===null||str===undefined)return '';return String(str).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵٦٧٨٩'.indexOf(d))}
+function escapeAttr(str){return String(str||'').replace(/&/g,'&').replace(/"/g,'"').replace(/</g,'<').replace(/>/g,'>')}
+function escapeHtml(str){return String(str||'').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>')}
+
+function syncCutAllowancePreset(){
+const sel=document.getElementById('g-cut-preset');
+const inp=document.getElementById('g-cut-allowance');
+if(!sel||!inp)return;
+if(sel.value!=='custom')inp.value=sel.value;
+}
+function detectCustomCutAllowance(){
+const sel=document.getElementById('g-cut-preset');
+const inp=document.getElementById('g-cut-allowance');
+if(!sel||!inp)return;
+const v=String(parseFloat(toEnDigits(inp.value))||0);
+if(['0','2','3'].includes(v))sel.value=v;
+else sel.value='custom';
+}
+function getOrderCutAllowanceMm(order){
+if(!order)return 0;
+if(order.orderType==='labor')return 0;
+const raw=order.rawSpecs&&order.rawSpecs.cutAllowanceMm;
+if(raw===undefined||raw===null||raw==='')return 0;
+const n=parseFloat(toEnDigits(raw));
+return isNaN(n)?0:Math.max(0,n);
+}
+
+function buildCustomerOrderPageHTML(order,customer){
+const companyName=(sysCompanyInfo&&sysCompanyInfo.name)||'شركة عباس للزجاج';
+const cName=(customer&&customer.name)||'غير محدد';
+const creatorName=order.creatorName?order.creatorName.split(' ').slice(0,2).join(' '):'عباس للزجاج';
+const cNameShort=cName.split(' ').slice(0,2).join(' ');
+const logoHTML=savedLogo?`<img src="${savedLogo}" alt="${escapeAttr(companyName)}" style="max-height:75px;object-fit:contain;max-width:140px">`:'';
+const infoCardsHtml=buildOrderInfoCards(order,creatorName,cNameShort,'preview');
+const pausedBanner=getPausedBannerHTML(order);
+const compBanner=getCompensationBannerHTML(order);
+const sandBanner=getSandBannerHTML(order,'background:#fff7ed;border:2px solid #ea580c;color:#9a3412;padding:7px;border-radius:6px;font-weight:bold;text-align:center;margin-bottom:10px;font-size:.95rem');
+const stagesSummary=getOrderStagesSummary(order);
+const stagesBanner=stagesSummary?`<div class="customer-stages-banner">مراحل الطلب: ${escapeHtml(stagesSummary)}</div>`:'';
+let cTQ=0,cTA=0;
+const cPH=(order.pieces||[]).map((p,idx)=>{cTQ+=p.qty;cTA+=getPieceArea(p);return `<tr style="border-bottom:1px solid #bfdbfe"><td style="padding:7px;font-weight:bold;color:#1e40af">${idx+1}</td><td style="padding:7px;direction:ltr;font-weight:bold;font-size:1.08rem;white-space:nowrap">${escapeHtml(p.len)} × ${escapeHtml(p.wid)}</td><td style="padding:7px;color:red;font-weight:bold;background:#dbeafe;font-size:1.08rem">${escapeHtml(p.qty)}</td></tr>`}).join('');
+return `<div style="display:flex;justify-content:center;align-items:center;gap:15px;border-bottom:2px solid #283593;padding-bottom:10px;margin-bottom:10px"><div style="text-align:center;color:#283593"><h2 style="margin:0;font-size:1.35rem">${escapeHtml(companyName)}</h2></div>${logoHTML}</div><div style="background:#059669;color:#fff;padding:10px;text-align:center;font-size:1.3rem;font-weight:bold;border-radius:6px;margin-bottom:10px">طلب زبون</div>${pausedBanner}${compBanner}${infoCardsHtml}${stagesBanner}${sandBanner}<div style="background:#fefce8;border:2px solid #f59e0b;border-radius:6px;padding:9px;font-size:.95rem;font-weight:bold;color:#854d0e;text-align:center;margin-bottom:10px">${escapeHtml(formatGlassSpec(order.glassSpec))}</div><div style="border:1px solid #1e3a8a;border-radius:6px;background:#f8fafc;overflow:hidden"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.95rem"><tr style="background:#1e3a8a;color:#fff"><th style="padding:7px">الرقم</th><th style="padding:7px">القياسات</th><th style="padding:7px">العدد</th></tr>${cPH}</table></div><div style="display:flex;gap:10px;margin-top:14px"><div style="flex:1;background:#eff6ff;border:1px solid #bfdbfe;padding:9px;border-radius:8px;text-align:center"><div style="color:#1e3a8a;font-size:.88rem;font-weight:bold">عدد القطع</div><div style="color:#dc2626;font-size:1.25rem;font-weight:bold">${cTQ}</div></div><div style="flex:1;background:#f0fdf4;border:1px solid #bbf7d0;padding:9px;border-radius:8px;text-align:center"><div style="color:#047857;font-size:.88rem;font-weight:bold">الأمتار المربعة</div><div style="color:#dc2626;font-size:1.25rem;font-weight:bold;direction:ltr">${cTA.toFixed(2)} m2</div></div></div>`;
+}
+
+function buildCustomerOrderQRValue(order){
+const oid=encodeURIComponent(String(order.id||''));
+if(/^https?:\/\//i.test(window.location.href)){
+const u=new URL(window.location.href);
+u.searchParams.set('customer_order',String(order.id||''));
+return u.toString();
+}
+return `ORDER-${oid}`;
+}
+
+function renderQRCodeInto(el,text,size=64){
+if(!el||!window.QRCode)return;
+el.innerHTML='';
+try{
+new QRCode(el,{text,width:size,height:size,colorDark:'#0f172a',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+}catch(e){
+new QRCode(el,{text:`ORDER-${String(text).slice(-12)}`,width:size,height:size,colorDark:'#0f172a',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.L});
+}
+}
+function cleanQRHTML(qrId,label='امسح لفتح طلب الزبون'){
+return `<div class="qr-clean-card">
+<div class="qr-clean-meta">
+<div class="qr-clean-title">${label}</div>
+<div class="qr-clean-sub">يفتح طلب الزبون مباشرة</div>
+</div>
+<div class="qr-clean-box"><div id="${qrId}"></div></div>
+</div>`;
+}
 
 async function sendCompanyNotification({category='orders',department='الطلبات والإدارة',actor_name='',title='',summary='',ref_code='',amount=0,details={}}){
 try{
 await supabaseClient.from('company_notifications').insert([{
-category,
-department,
-actor_name:actor_name||(currentUser?currentUser.name:'النظام'),
-title:toEnDigits(title),
-summary:toEnDigits(summary),
-ref_code:toEnDigits(ref_code),
-amount:Number(amount)||0,
-details,
-is_read:false
+category,department,actor_name:actor_name||(currentUser?currentUser.name:'النظام'),
+title:toEnDigits(title),summary:toEnDigits(summary),ref_code:toEnDigits(ref_code),amount:Number(amount)||0,details,is_read:false
 }]);
 }catch(e){console.warn('Notification error:',e)}
 }
@@ -395,12 +476,48 @@ function sortOrdersDesc(l){return[...l].sort((a,b)=>{let nA=parseInt(a.id),nB=pa
 function getPieceArea(p){if(p&&typeof p.area==='number'&&!isNaN(p.area))return p.area;return(((parseFloat(p.len)||0)*(parseFloat(p.wid)||0))/10000)*(parseInt(p.qty)||0)}
 function isOrderPaused(o){return Boolean(o&&o.rawSpecs&&o.rawSpecs.isPaused)}
 function getPausedBannerHTML(o){return isOrderPaused(o)?`<div class="paused-order-banner">تنبيه: هذا الطلب واقف حالياً</div>`:''}
-function formatSandText(c,s){return `${c==='غير كامل'?'رمل غير كامل':'رمل كامل'} - ${s==='خلف'?'من الخلف':'من الوجه'}`}
+function formatSandText(c,s){
+const kind=['رسمة','رمل كامل','خطوط'].includes(c)?c:(c==='غير كامل'?'خطوط':'رمل كامل');
+const side=['من الوجه','من الخلف'].includes(s)?s:(s==='خلف'?'من الخلف':'من الوجه');
+return `${kind} - ${side}`;
+}
+
+function getPieceStagesLabel(order,piece){
+const stages=[];
+if(order&&order.orderType!=='labor')stages.push('قص');
+const edge=(order&&order.rawSpecs&&order.rawSpecs.gEdge&&order.rawSpecs.gEdge!=='بدون')?`جلخ ${order.rawSpecs.gEdge}`:((piece.servicesTxt||'').match(/جلخ\s+([^\s،+]+)/)?`جلخ ${(piece.servicesTxt||'').match(/جلخ\s+([^\s،+]+)/)[1]}`:'');
+if(edge)stages.push(edge);
+if((order&&order.rawSpecs&&order.rawSpecs.gHoles)||(piece.requiredStages&&piece.requiredStages.includes('تخريق')))stages.push('تخريق');
+if(order&&order.rawSpecs&&order.rawSpecs.gSand)stages.push(formatSandText(order.rawSpecs.gSandCoverage,order.rawSpecs.gSandSide));
+else if(piece.sandCoverage||piece.sandSide)stages.push(formatSandText(piece.sandCoverage,piece.sandSide));
+if(order&&order.rawSpecs&&(order.rawSpecs.type1==='سيكوريت'||order.rawSpecs.type2==='سيكوريت'))stages.push('فرن');
+if(order&&order.rawSpecs&&order.rawSpecs.struct==='دبل فتراج')stages.push('دبل فتراج');
+if(order&&order.rawSpecs&&order.rawSpecs.struct==='تربلكس')stages.push('تربلكس');
+if((order&&order.rawSpecs&&order.rawSpecs.gInstall)||(piece.requiredStages&&piece.requiredStages.includes('تركيب')))stages.push('تركيب');
+stages.push('توصيل');
+return [...new Set(stages)].join(' ← ');
+}
+
+function getOrderStagesSummary(order){
+if(!order||!Array.isArray(order.pieces)||!order.pieces.length)return '';
+const all=[];
+order.pieces.forEach(p=>{
+getPieceStagesLabel(order,p).split(' ← ').forEach(s=>{
+const t=s.trim();
+if(t&&!all.includes(t))all.push(t);
+});
+});
+return all.join(' ← ');
+}
+
+function hasDeliveryOrInstall(order){
+if(!order)return true;
+if(order.orderType==='labor')return false;
+return true;
+}
 
 function toggleSandOptions(sc){
-let gS=document.getElementById('g-chk-sand'),isGS=gS?gS.checked:false;
-if(sc==='global'||sc==='all'){let b=document.getElementById('box-global-sand');if(b)b.classList.toggle('hidden',!isGS)}
-if(sc==='piece'||sc==='all'){let c=document.getElementById('chk-sand'),b=document.getElementById('box-piece-sand');if(c&&b)b.classList.toggle('hidden',!c.checked||isGS)}
+if(sc==='global'||sc==='all'){let gS=document.getElementById('g-chk-sand'),b=document.getElementById('box-global-sand');if(gS&&b)b.classList.toggle('hidden',!gS.checked)}
 if(sc==='labor'||sc==='all'){let c=document.getElementById('l-chk-sand'),b=document.getElementById('box-labor-sand');if(c&&b)b.classList.toggle('hidden',!c.checked)}
 }
 function getSandBannerHTML(o,so=''){
@@ -441,17 +558,33 @@ return `<div style="display:flex;justify-content:space-between;gap:${cfg.gap};ma
 <div style="border:2px solid #059669;border-radius:${cfg.rad};padding:${cfg.dPad};background:#f0fdf4!important;margin-bottom:${cfg.mb};-webkit-print-color-adjust:exact;print-color-adjust:exact"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:center"><div style="flex:1;background:#fff;border:1px solid #a7f3d0;border-radius:6px;padding:6px 4px"><div style="background:#059669;color:#fff!important;border-radius:5px;padding:3px 6px;font-weight:900;font-size:${cfg.dNFz};direction:ltr;display:inline-block;min-width:56px;-webkit-print-color-adjust:exact;print-color-adjust:exact">${t1} mm</div><div style="color:#065f46;font-weight:bold;font-size:${cfg.dCFz};margin-top:4px">${c1}</div><div style="${s1};border-radius:4px;padding:2px 8px;font-weight:bold;font-size:${cfg.dTFz};margin-top:4px;display:inline-block;-webkit-print-color-adjust:exact;print-color-adjust:exact">${ty1}</div></div><div style="color:#64748b;font-weight:900;font-size:${cfg.pFz}">+</div><div style="flex:1;background:#fffbeb!important;border:1.5px dashed #f59e0b;border-radius:6px;padding:6px 4px;-webkit-print-color-adjust:exact;print-color-adjust:exact"><div style="color:#b45309;font-weight:bold;font-size:${cfg.sTFz};margin-bottom:3px">سبايسر</div><div style="background:#f59e0b;color:#fff!important;border-radius:5px;padding:3px 8px;font-weight:900;font-size:${cfg.dNFz};direction:ltr;display:inline-block;min-width:56px;-webkit-print-color-adjust:exact;print-color-adjust:exact">${sp} mm</div></div><div style="color:#64748b;font-weight:900;font-size:${cfg.pFz}">+</div><div style="flex:1;background:#fff;border:1px solid #a7f3d0;border-radius:6px;padding:6px 4px"><div style="background:#059669;color:#fff!important;border-radius:5px;padding:3px 6px;font-weight:900;font-size:${cfg.dNFz};direction:ltr;display:inline-block;min-width:56px;-webkit-print-color-adjust:exact;print-color-adjust:exact">${t2} mm</div><div style="color:#065f46;font-weight:bold;font-size:${cfg.dCFz};margin-top:4px">${c2}</div><div style="${s2};border-radius:4px;padding:2px 8px;font-weight:bold;font-size:${cfg.dTFz};margin-top:4px;display:inline-block;-webkit-print-color-adjust:exact;print-color-adjust:exact">${ty2}</div></div></div></div>`;
 }
 
-function getRegionBannerHTML(o,so=''){
-if(!o.rawSpecs||!o.rawSpecs.region)return '';
-let hI=o.rawSpecs.gInstall,hD=o.rawSpecs.gDelivery;
-if(o.pieces&&o.pieces.length){if(o.pieces.some(p=>p.requiredStages&&p.requiredStages.includes('تركيب')))hI=true;if(o.pieces.some(p=>p.requiredStages&&p.requiredStages.includes('توصيل')))hD=true}
-let tStr=(hI&&hD)?'التوصيل والتركيب':(hI?'التركيب':(hD?'التوصيل':'التنفيذ'));
-let st=so||'background:#dcfce7;border:2px solid #10b981;color:#047857;padding:10px;border-radius:6px;font-weight:bold;text-align:center;margin-bottom:15px;font-size:1.2rem';
-return `<div style="${st}">منطقة ${tStr}: ${o.rawSpecs.region}</div>`;
+function getDeliveryRegionBoxHTML(o,mode='preview'){
+if(!hasDeliveryOrInstall(o))return '';
+const reg=(o.rawSpecs&&o.rawSpecs.region)?String(o.rawSpecs.region).trim():'';
+const hI=Boolean(o.rawSpecs&&o.rawSpecs.gInstall);
+const tStr=hI?'التوصيل والتركيب':'التوصيل';
+if(mode==='print'){
+if(!reg)return `<div class="delivery-region-print">منطقة ${tStr}: ____________________________________</div>`;
+return `<div class="delivery-region-print">المنطقة: ${escapeAttr(reg)}</div>`;
+}
+return `<div class="delivery-region-box-blue">
+<div class="delivery-region-label-blue">منطقة ${tStr} (اكتب أو عدّل مباشرة):</div>
+<input type="text" class="delivery-region-field" value="${escapeAttr(reg)}" placeholder="اكتب المنطقة هنا..." oninput="updateOrderRegionDraft('${escapeAttr(o.id)}',this.value)">
+</div>`;
+}
+function updateOrderRegionDraft(oid,val){
+const o=db.orders.find(x=>String(x.id)===String(oid));
+if(!o)return;
+if(!o.rawSpecs||typeof o.rawSpecs!=='object')o.rawSpecs={};
+o.rawSpecs.region=val;
+localStorage.setItem('sys_orders',JSON.stringify(db.orders));
+if(regionSaveTimers[oid])clearTimeout(regionSaveTimers[oid]);
+regionSaveTimers[oid]=setTimeout(()=>{saveOrdersToServer([o],10000).catch(()=>{})},900);
 }
 
 let db={customers:[],employees:[],orders:[]},tempPieces=[],tempLaborPieces=[],tempImagesArr=[],todayDateStr=getEnglishDate(),currentUser=null,previewPagesArray=[],currentPreviewIndex=0;
-let savedLogo=localStorage.getItem('sys_logo')||'',sysCompanyInfo=JSON.parse(localStorage.getItem('sys_company_info'))||{name:'أبو حسام للزجاج',phone:'',address:''};
+let savedLogo=localStorage.getItem('sys_logo')||DEFAULT_LOGO_SRC;
+let sysCompanyInfo=JSON.parse(localStorage.getItem('sys_company_info'))||{name:'شركة عباس للزجاج',phone:'',address:''};
 
 function normalizeLoginName(s){if(!s)return '';return String(s).replace(/[\u064B-\u065F\u0640]/g,'').replace(/أ|إ|آ/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase()}
 function normalizePassword(v){if(v===undefined||v===null)return '';return toEnDigits(v).trim()}
@@ -488,29 +621,35 @@ if(oR&&!oR.error&&Array.isArray(oR.data)){db.orders=oR.data.map(sanitizeOrderFor
 }catch(e){}
 }
 
+async function renderStandaloneCustomerOrder(oid){
+document.getElementById('login-screen').style.display='none';
+document.getElementById('main-app').classList.add('hidden');
+const view=document.getElementById('standalone-customer-view');
+const box=document.getElementById('standalone-customer-content');
+view.classList.remove('hidden');
+loadLocalCache();
+await syncAllDataFromServer();
+const order=db.orders.find(o=>String(o.id)===String(oid));
+if(!order){box.innerHTML=`<div style="text-align:center;padding:24px;color:#dc2626;font-weight:900">لم يتم العثور على الطلب رقم ${escapeHtml(oid)}</div>`;return}
+const customer=db.customers.find(c=>String(c.id)===String(order.cid))||{name:'غير محدد',phone:'',address:''};
+box.innerHTML=buildCustomerOrderPageHTML(order,customer);
+}
+
 async function initApp(){
+const params=new URLSearchParams(window.location.search);
+const standaloneOrderId=params.get('customer_order');
+if(standaloneOrderId){await renderStandaloneCustomerOrder(standaloneOrderId);return}
+
+if(!localStorage.getItem('sys_company_info')){
+localStorage.setItem('sys_company_info',JSON.stringify(sysCompanyInfo));
+}
+if(savedLogo&&!localStorage.getItem('sys_logo')){
+localStorage.setItem('sys_logo',savedLogo);
+}
 loadLocalCache();
 let su=sessionStorage.getItem('loggedInUser');
 if(su){try{currentUser=JSON.parse(su);showMainApp()}catch(e){sessionStorage.removeItem('loggedInUser')}}
 await syncAllDataFromServer();
-let mod=[];
-db.orders.forEach(o=>{
-if(o.orderType==='labor'||!o.rawSpecs)return;let ch=false;
-o.pieces.forEach(p=>{
-let rs=new Set(p.requiredStages||[]),oS=rs.size,sl=p.servicesTxt?p.servicesTxt.split(' ، ').map(s=>s.trim()):[],oL=sl.length;
-if(o.rawSpecs.gEdge&&o.rawSpecs.gEdge!=='بدون'){rs.add('جلخ');if(!sl.some(s=>s.startsWith('جلخ')))sl.push('جلخ '+o.rawSpecs.gEdge)}
-if(o.rawSpecs.gHoles){rs.add('تخريق');if(!sl.includes('تخريق'))sl.push('تخريق')}
-if(o.rawSpecs.gSand||o.rawSpecs.gDraw)rs.add('رسم ورمل');
-if(o.rawSpecs.gSand&&!sl.some(s=>s.includes('رمل')))sl.push(o.rawSpecs.gSandCoverage?formatSandText(o.rawSpecs.gSandCoverage,o.rawSpecs.gSandSide):'رمل');
-if(o.rawSpecs.gDraw&&!sl.includes('رسم'))sl.push('رسم');
-if(o.rawSpecs.gInstall){rs.add('تركيب');if(!sl.includes('مع تركيب'))sl.push('مع تركيب')}
-if(o.rawSpecs.gDelivery){rs.add('توصيل');if(!sl.includes('مع توصيل'))sl.push('مع توصيل')}
-if(o.rawSpecs.type1==='سيكوريت'||o.rawSpecs.type2==='سيكوريت'){rs.add('فرن (دخول)');rs.add('فرن (خروج)')}
-if(rs.size>oS||sl.length>oL){p.requiredStages=Array.from(rs);p.servicesTxt=sl.join(' ، ');ch=true}
-});
-if(ch)mod.push(o);
-});
-if(mod.length){localStorage.setItem('sys_orders',JSON.stringify(db.orders));await saveOrdersToServer(mod)}
 if(!db.employees.find(e=>normalizeLoginName(e.name)===normalizeLoginName('ابو حسام'))){
 let a={id:'admin_1',name:'ابو حسام',role:'إدارة',pass:'1234'};db.employees.push(a);localStorage.setItem('sys_employees',JSON.stringify(db.employees));
 try{await supabaseClient.from('employees').upsert([a])}catch(e){}
@@ -545,12 +684,13 @@ function showMainApp(){
 document.getElementById('login-screen').style.display='none';document.getElementById('main-app').classList.remove('hidden');
 document.getElementById('user-welcome').innerText=`${currentUser.name} (${currentUser.role})`;
 document.querySelectorAll('#admin-layout .tab').forEach(t=>t.style.display='none');
+const cname=sysCompanyInfo.name||'شركة عباس للزجاج';
 if(currentUser.role==='إدارة'||currentUser.role==='القسم الفني'){
-document.getElementById('app-header-title').innerText=currentUser.role==='إدارة'?'أبو حسام - لوحة الإدارة':'أبو حسام - القسم الفني';
+document.getElementById('app-header-title').innerText=currentUser.role==='إدارة'?`${cname} - لوحة الإدارة`:`${cname} - القسم الفني`;
 document.querySelectorAll('#admin-layout .tab').forEach(t=>t.style.display='block');
 showSection('orders',document.getElementById('tab-create-order'));
 }else{
-document.getElementById('app-header-title').innerText='أبو حسام - الطلبات';
+document.getElementById('app-header-title').innerText=`${cname} - الطلبات`;
 document.getElementById('tab-my-orders').style.display='block';
 showSection('my-orders',document.getElementById('tab-my-orders'));
 }
@@ -580,10 +720,9 @@ function getVisibleUserOrders(){if(!currentUser)return[];return currentUser.role
 function updateOrdersSubTabCounts(){let v=getVisibleUserOrders(),ec=document.getElementById('count-current-orders'),ea=document.getElementById('count-archive-orders');if(ec)ec.innerText=v.filter(o=>!o.isArchived).length;if(ea)ea.innerText=v.filter(o=>o.isArchived).length}
 
 function toggleRegionInput(){
-let hI=(document.getElementById('g-chk-install')&&document.getElementById('g-chk-install').checked)||(document.getElementById('chk-install')&&document.getElementById('chk-install').checked);
-let hD=(document.getElementById('g-chk-delivery')&&document.getElementById('g-chk-delivery').checked)||(document.getElementById('chk-delivery')&&document.getElementById('chk-delivery').checked);
+let hI=Boolean(document.getElementById('g-chk-install')&&document.getElementById('g-chk-install').checked);
 let rb=document.getElementById('box-region'),rl=document.getElementById('region-label-text');
-if(hI||hD){rb.classList.remove('hidden');rl.innerText=(hI&&hD)?'يرجى تحديد منطقة التوصيل والتركيب بالتفصيل':(hI?'يرجى تحديد منطقة التركيب بالتفصيل':'يرجى تحديد منطقة التوصيل بالتفصيل')}
+if(hI){rb.classList.remove('hidden');rl.innerText='منطقة التوصيل والتركيب (اختياري - يمكن تعديلها على طلب التوصيل)'}
 else rb.classList.add('hidden');
 }
 
@@ -629,31 +768,24 @@ inp.value='';
 }
 function renderTempImages(){document.getElementById('temp-images-preview').innerHTML=tempImagesArr.map((s,i)=>`<div style="position:relative"><img src="${s}" style="width:80px;height:80px;object-fit:cover;border-radius:5px;border:1px solid #ccc"><button onclick="tempImagesArr.splice(${i},1);renderTempImages()" style="position:absolute;top:-5px;right:-5px;background:red;color:#fff;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer">X</button></div>`).join('')}
 
-function syncGlobalServices(){
-['holes','sand','draw','install','delivery'].forEach(k=>{document.getElementById('chk-'+k).checked=document.getElementById('g-chk-'+k).checked});
-document.getElementById('p-edge').value=document.getElementById('g-p-edge').value;
-document.getElementById('p-sand-coverage').value=document.getElementById('g-sand-coverage').value;
-document.getElementById('p-sand-side').value=document.getElementById('g-sand-side').value;
-toggleSandOptions('piece');
-}
-
 function addPieceToTemp(){
-let t1=document.getElementById('p-type1').value,t2=document.getElementById('p-type2').value,edge=document.getElementById('p-edge').value;
+let t1=document.getElementById('p-type1').value,t2=document.getElementById('p-type2').value,edge=document.getElementById('g-p-edge').value;
 let len=parseFloat(toEnDigits(document.getElementById('p-length').value)),wid=parseFloat(toEnDigits(document.getElementById('p-width').value)),qty=parseInt(toEnDigits(document.getElementById('p-qty').value));
 if(!len||!wid||!qty)return alert('أدخل الطول والعرض والعدد!');
 let area=((len*wid)/10000)*qty,per=(((len+wid)*2)/100)*qty;
-let iH=document.getElementById('chk-holes').checked,iGS=document.getElementById('g-chk-sand').checked,iS=document.getElementById('chk-sand').checked;
-let sC=iS?(iGS?document.getElementById('g-sand-coverage').value:document.getElementById('p-sand-coverage').value):'';
-let sS=iS?(iGS?document.getElementById('g-sand-side').value:document.getElementById('p-sand-side').value):'';
-let iDr=document.getElementById('chk-draw').checked,iI=document.getElementById('chk-install').checked,iDl=document.getElementById('chk-delivery').checked,notes=document.getElementById('p-notes').value;
+let iH=document.getElementById('g-chk-holes').checked,iS=document.getElementById('g-chk-sand').checked;
+let sC=iS?document.getElementById('g-sand-coverage').value:'';
+let sS=iS?document.getElementById('g-sand-side').value:'';
+let iI=document.getElementById('g-chk-install').checked,notes=document.getElementById('p-notes').value;
 let sl=[],rs=['قص'];
 if(iH){rs.push('تخريق');sl.push('تخريق')}if(edge!=='بدون'){rs.push('جلخ');sl.push('جلخ '+edge)}
-if(t1==='سيكوريت'||t2==='سيكوريت')rs.push('فرن (دخول)','فرن (خروج)');
-if(iS||iDr)rs.push('رسم ورمل');if(iS)sl.push(formatSandText(sC,sS));if(iDr)sl.push('رسم');
-if(iI){rs.push('تركيب');sl.push('مع تركيب')}if(iDl){rs.push('توصيل');sl.push('مع توصيل')}
+if(t1==='سيكوريت'||t2==='سيكوريت')rs.push('فرن (دخول)','فرن (خروج)')
+if(iS){rs.push('رسم ورمل');sl.push(formatSandText(sC,sS))}
+if(iI){rs.push('تركيب');sl.push('مع تركيب')}
+rs.push('توصيل');
 tempPieces.push({id:Date.now().toString(),servicesTxt:sl.join(' ، '),sandCoverage:sC,sandSide:sS,notes,len,wid,qty,area,perimeter:per,requiredStages:[...new Set(rs)],completedStages:[],stageDetails:{},stageProgress:{},isDone:false,isBroken:false});
 document.getElementById('p-length').value='';document.getElementById('p-width').value='';document.getElementById('p-qty').value='1';document.getElementById('p-notes').value='';
-syncGlobalServices();toggleRegionInput();renderTempPieces();
+renderTempPieces();
 }
 function renderTempPieces(){
 let tQ=0,tA=0;
@@ -666,10 +798,10 @@ let len=parseFloat(toEnDigits(document.getElementById('l-p-length').value)),wid=
 if(!len||!wid||!qty)return alert('أدخل الطول والعرض والعدد لقطعة الأجور!');
 let area=((len*wid)/10000)*qty,per=(((len+wid)*2)/100)*qty,edge=document.getElementById('l-p-edge').value;
 let iH=document.getElementById('l-chk-holes').checked,iS=document.getElementById('l-chk-sand').checked,sC=iS?document.getElementById('l-sand-coverage').value:'',sS=iS?document.getElementById('l-sand-side').value:'';
-let iDr=document.getElementById('l-chk-draw').checked,iSec=document.getElementById('l-chk-securit').checked,iDbl=document.getElementById('l-chk-double').checked,notes=document.getElementById('l-p-notes').value;
+let iSec=document.getElementById('l-chk-securit').checked,iDbl=document.getElementById('l-chk-double').checked,notes=document.getElementById('l-p-notes').value;
 let sl=[],rs=[];
 if(edge!=='بدون'){rs.push('جلخ');sl.push('جلخ '+edge)}if(iH){rs.push('تخريق');sl.push('تخريق')}if(iSec){rs.push('فرن (دخول)','فرن (خروج)');sl.push('سيكوريت')}
-if(iDbl){rs.push('دبل فتراج');sl.push('تطبيق دبل')}if(iS||iDr)rs.push('رسم ورمل');if(iS)sl.push(formatSandText(sC,sS));if(iDr)sl.push('رسم');
+if(iDbl){rs.push('دبل فتراج');sl.push('تطبيق دبل')}if(iS){rs.push('رسم ورمل');sl.push(formatSandText(sC,sS))}
 if(!rs.length)return alert('الرجاء تحديد عمل واحد على الأقل للقطعة (جلخ، سيكوريت، إلخ)!');
 tempLaborPieces.push({id:Date.now().toString(),servicesTxt:sl.join(' + '),sandCoverage:sC,sandSide:sS,notes,len,wid,qty,area,perimeter:per,requiredStages:[...new Set(rs)],completedStages:[],stageDetails:{},stageProgress:{},isDone:false,isBroken:false});
 document.getElementById('l-p-length').value='';document.getElementById('l-p-width').value='';document.getElementById('l-p-qty').value='1';document.getElementById('l-p-notes').value='';
@@ -688,7 +820,7 @@ if(oSt==='دبل فتراج'||oSt==='تربلكس'){let t2=document.getElementBy
 let srv=[],ge=document.getElementById('g-p-edge').value;
 if(ge!=='بدون')srv.push('جلخ '+ge);if(document.getElementById('g-chk-holes').checked)srv.push('تخريق');
 if(document.getElementById('g-chk-sand').checked)srv.push(formatSandText(document.getElementById('g-sand-coverage').value,document.getElementById('g-sand-side').value));
-if(document.getElementById('g-chk-draw').checked)srv.push('رسم');if(document.getElementById('g-chk-install').checked)srv.push('تركيب');if(document.getElementById('g-chk-delivery').checked)srv.push('توصيل');
+if(document.getElementById('g-chk-install').checked)srv.push('تركيب');
 if(srv.length)sp+=` (${srv.join(' و ')})`;return sp;
 }
 
@@ -699,24 +831,24 @@ let thick1=toEnDigits(document.getElementById('p-thick1').value);if(!thick1)retu
 let struct=document.getElementById('p-structure').value;
 if(struct!=='مفرد'&&!document.getElementById('p-thick2').value)return alert('الرجاء إدخال سماكة الزجاج للطبقة الثانية!');
 if(struct==='دبل فتراج'&&!document.getElementById('p-spacer').value)return alert('الرجاء إدخال سماكة السبايسر!');
-let rVis=!document.getElementById('box-region').classList.contains('hidden'),rVal=document.getElementById('order-region').value.trim();
-if(rVis&&!rVal)return alert('الرجاء تحديد المنطقة بالتفصيل!');
+let rVal=document.getElementById('order-region').value.trim();
+let cutMm=Math.max(0,parseFloat(toEnDigits(document.getElementById('g-cut-allowance').value))||0);
 
 let btn=document.getElementById('btn-save-order');isSavingOrder=true;btn.disabled=true;btn.innerText='جاري الإرسال والتأكيد من السيرفر...';
 try{
 let oid=String(await getFreshNextOrderIdFromServer());document.getElementById('order-id').value=oid;
 let finalGlassSpec=getGlassSpecString(),gSC=document.getElementById('g-chk-sand').checked;
-let rawSpecs={struct,type1:document.getElementById('p-type1').value,color1:document.getElementById('p-color1').value,thick1,type2:document.getElementById('p-type2').value,color2:document.getElementById('p-color2').value,thick2:toEnDigits(document.getElementById('p-thick2').value),spacer:toEnDigits(document.getElementById('p-spacer').value),gEdge:document.getElementById('g-p-edge').value,gHoles:document.getElementById('g-chk-holes').checked,gSand:gSC,gSandCoverage:gSC?document.getElementById('g-sand-coverage').value:'',gSandSide:gSC?document.getElementById('g-sand-side').value:'',gDraw:document.getElementById('g-chk-draw').checked,gInstall:document.getElementById('g-chk-install').checked,gDelivery:document.getElementById('g-chk-delivery').checked,region:rVal,isPaused:false};
+let gDel=true;
+let gInst=document.getElementById('g-chk-install').checked;
+let rawSpecs={struct,type1:document.getElementById('p-type1').value,color1:document.getElementById('p-color1').value,thick1,type2:document.getElementById('p-type2').value,color2:document.getElementById('p-color2').value,thick2:toEnDigits(document.getElementById('p-thick2').value),spacer:toEnDigits(document.getElementById('p-spacer').value),gEdge:document.getElementById('g-p-edge').value,gHoles:document.getElementById('g-chk-holes').checked,gSand:gSC,gSandCoverage:gSC?document.getElementById('g-sand-coverage').value:'',gSandSide:gSC?document.getElementById('g-sand-side').value:'',gInstall:gInst,gDelivery:gDel,cutAllowanceMm:cutMm,region:rVal,isPaused:false};
 let pc=JSON.parse(JSON.stringify(tempPieces));
 pc.forEach(p=>{
-let rs=new Set(p.requiredStages||[]),sl=p.servicesTxt?p.servicesTxt.split(' ، ').map(s=>s.trim()):[];
-if(rawSpecs.gEdge!=='بدون'){rs.add('جلخ');if(!sl.some(s=>s.startsWith('جلخ')))sl.push('جلخ '+rawSpecs.gEdge)}
-if(rawSpecs.gHoles){rs.add('تخريق');if(!sl.includes('تخريق'))sl.push('تخريق')}
-if(rawSpecs.gSand||rawSpecs.gDraw)rs.add('رسم ورمل');
-if(rawSpecs.gSand&&!sl.some(s=>s.includes('رمل'))){sl.push(formatSandText(rawSpecs.gSandCoverage,rawSpecs.gSandSide));p.sandCoverage=rawSpecs.gSandCoverage;p.sandSide=rawSpecs.gSandSide}
-if(rawSpecs.gDraw&&!sl.includes('رسم'))sl.push('رسم');
-if(rawSpecs.gInstall){rs.add('تركيب');if(!sl.includes('مع تركيب'))sl.push('مع تركيب')}
-if(rawSpecs.gDelivery){rs.add('توصيل');if(!sl.includes('مع توصيل'))sl.push('مع توصيل')}
+let rs=new Set(p.requiredStages||[]),sl=[];
+rs.add('قص');rs.add('توصيل');
+if(rawSpecs.gEdge!=='بدون'){rs.add('جلخ');sl.push('جلخ '+rawSpecs.gEdge)}
+if(rawSpecs.gHoles){rs.add('تخريق');sl.push('تخريق')}
+if(rawSpecs.gSand){rs.add('رسم ورمل');sl.push(formatSandText(rawSpecs.gSandCoverage,rawSpecs.gSandSide));p.sandCoverage=rawSpecs.gSandCoverage;p.sandSide=rawSpecs.gSandSide}
+if(rawSpecs.gInstall){rs.add('تركيب');sl.push('مع تركيب')}
 if(rawSpecs.type1==='سيكوريت'||rawSpecs.type2==='سيكوريت'){rs.add('فرن (دخول)');rs.add('فرن (خروج)')}
 p.requiredStages=Array.from(rs);p.servicesTxt=sl.join(' ، ');
 });
@@ -727,14 +859,15 @@ db.orders.push(newOrder);localStorage.setItem('sys_orders',JSON.stringify(db.ord
 
 let cName=(db.customers.find(c=>String(c.id)===String(cid))||{}).name||'غير محدد';
 let tQty=pc.reduce((s,p)=>s+(parseInt(p.qty)||0),0),tArea=pc.reduce((s,p)=>s+getPieceArea(p),0);
-sendCompanyNotification({category:'orders',department:'الطلبات',actor_name:currentUser.name,title:`طلب جديد #${oid} للزبون ${cName} (${tQty} قطعة)`,summary:`${finalGlassSpec} | سماكة ${getDisplayThickness(newOrder)} ملم | ${tArea.toFixed(2)} m2`,ref_code:`طلب #${oid}`,amount:tQty,details:{'رقم الطلب':'#'+oid,'الزبون':cName,'المواصفات':finalGlassSpec,'السماكة':getDisplayThickness(newOrder)+' ملم','عدد القطع':toEnDigits(tQty),'المساحة':tArea.toFixed(2)+' m2','المنطقة':rVal||'-','منظم الطلب':currentUser.name}});
+sendCompanyNotification({category:'orders',department:'الطلبات',actor_name:currentUser.name,title:`طلب جديد #${oid} للزبون ${cName} (${tQty} قطعة)`,summary:`${finalGlassSpec} | سماكة ${getDisplayThickness(newOrder)} ملم | زيادة قص ${cutMm} ملم | ${tArea.toFixed(2)} m2`,ref_code:`طلب #${oid}`,amount:tQty,details:{'رقم الطلب':'#'+oid,'الزبون':cName,'المواصفات':finalGlassSpec,'السماكة':getDisplayThickness(newOrder)+' ملم','زيادة القص':cutMm+' ملم','عدد القطع':toEnDigits(tQty),'المساحة':tArea.toFixed(2)+' m2','المنطقة':rVal||'-','منظم الطلب':currentUser.name}});
 
 tempPieces=[];tempImagesArr=[];renderTempImages();renderTempPieces();
 ['search-order-cust','p-color1','p-color2','p-thick1','p-thick2','p-spacer','order-region'].forEach(id=>document.getElementById(id).value='');
 document.getElementById('order-id').value=getNextOrderId();document.getElementById('g-p-edge').value='بدون';
-['g-chk-holes','g-chk-sand','g-chk-draw','g-chk-install','g-chk-delivery'].forEach(id=>document.getElementById(id).checked=false);
-document.getElementById('g-sand-coverage').value='كامل';document.getElementById('g-sand-side').value='وجه';
-toggleSandOptions('all');toggleRegionInput();syncGlobalServices();refreshActiveViews();
+document.getElementById('g-cut-allowance').value='3';document.getElementById('g-cut-preset').value='3';
+['g-chk-holes','g-chk-sand','g-chk-install'].forEach(id=>document.getElementById(id).checked=false);
+document.getElementById('g-sand-coverage').value='رسمة';document.getElementById('g-sand-side').value='من الوجه';
+toggleSandOptions('all');toggleRegionInput();refreshActiveViews();
 alert(`تم إرسال وحفظ الطلب (رقم ${oid}) على السيرفر بنجاح ✓`);
 }finally{isSavingOrder=false;btn.disabled=false;btn.innerText='إرسال للمعمل وحفظ الطلب للزبون'}
 }
@@ -748,7 +881,7 @@ let btn=document.getElementById('btn-save-labor-order');isSavingLaborOrder=true;
 try{
 let oid=String(await getFreshNextOrderIdFromServer());document.getElementById('labor-order-id').value=oid;
 let pc=JSON.parse(JSON.stringify(tempLaborPieces));
-let newOrder={id:oid,cid,date:getEnglishDate(),orderType:'labor',glassSpec:`[أجور وعمل للغير]: ${desc}`,rawSpecs:{struct:'أجور',thickness:thick,type1:'أجور',desc,isPaused:false},targetDepartments:[],images:[],pieces:pc,compensations:[],isArchived:false,isDelivered:false,isReady:false,creatorId:currentUser.id,creatorName:currentUser.name};
+let newOrder={id:oid,cid,date:getEnglishDate(),orderType:'labor',glassSpec:`[أجور وعمل للغير]: ${desc}`,rawSpecs:{struct:'أجور',thickness:thick,type1:'أجور',desc,gDelivery:false,gInstall:false,cutAllowanceMm:0,isPaused:false},targetDepartments:[],images:[],pieces:pc,compensations:[],isArchived:false,isDelivered:false,isReady:false,creatorId:currentUser.id,creatorName:currentUser.name};
 const res=await saveOrdersToServer([newOrder],15000);
 if(!res.ok){alert(`فشل إرسال طلب الأجور للسيرفر!\nالسبب: ${res.message}\n\nقطعك ما زالت محفوظة على الشاشة، أعد المحاولة عند تحسن الإنترنت.`);return}
 db.orders.push(newOrder);localStorage.setItem('sys_orders',JSON.stringify(db.orders));
@@ -759,7 +892,7 @@ sendCompanyNotification({category:'orders',department:'أجور الغير',acto
 
 tempLaborPieces=[];renderLaborTempPieces();
 document.getElementById('search-labor-cust').value='';document.getElementById('labor-desc').value='';document.getElementById('labor-thick').value='';document.getElementById('labor-order-id').value=getNextOrderId();
-document.getElementById('l-chk-sand').checked=false;document.getElementById('l-sand-coverage').value='كامل';document.getElementById('l-sand-side').value='وجه';toggleSandOptions('labor');refreshActiveViews();
+document.getElementById('l-chk-sand').checked=false;document.getElementById('l-sand-coverage').value='رسمة';document.getElementById('l-sand-side').value='من الوجه';toggleSandOptions('labor');refreshActiveViews();
 alert(`تم رفع وحفظ طلب الأجور (رقم ${oid}) على السيرفر بنجاح ✓`);
 currentOrdersSubTab='current';showSection('my-orders',document.getElementById('tab-my-orders'));switchOrdersSubTab('current');
 }finally{isSavingLaborOrder=false;btn.disabled=false;btn.innerText='حفظ طلب الأجور وإرساله للمعمل'}
@@ -826,11 +959,16 @@ let cName=(db.customers.find(x=>String(x.id)===String(o.cid))||{}).name||'غير
 sendCompanyNotification({category:'compensation',department:'طلبات التعويض',actor_name:currentUser.name,title:`تم رفض طلب تعويض للطلب #${o.id} (${cName})`,summary:`طلب ${c.reason} من قسم ${c.stage||'-'} (${c.by||'-'})`,ref_code:`طلب #${o.id}`,details:{'رقم الطلب':'#'+o.id,'الزبون':cName,'السبب':c.reason||'-','المبلّغ':c.by||'-','رفضه':currentUser.name}});
 }
 
-function openFixedPreview(oid){
+async function openFixedPreview(oid){
 let order=db.orders.find(o=>String(o.id)===String(oid));if(!order)return;
-let cName=(db.customers.find(c=>String(c.id)===String(order.cid))||{}).name||'غير محدد';
-let logoHTML=savedLogo?`<img src="${savedLogo}" style="max-height:80px;object-fit:contain;max-width:120px">`:'';
-let creatorName=order.creatorName?order.creatorName.split(' ').slice(0,2).join(' '):'أبو حسام',cNameShort=cName.split(' ').slice(0,2).join(' ');
+let customer=db.customers.find(c=>String(c.id)===String(order.cid))||{name:'غير محدد',phone:'',address:''};
+let cName=customer.name||'غير محدد';
+const qrValue=buildCustomerOrderQRValue(order);
+const companyName=sysCompanyInfo.name||'شركة عباس للزجاج';
+const cutAllowanceMm=getOrderCutAllowanceMm(order);
+
+let logoHTML=savedLogo?`<img src="${savedLogo}" alt="${companyName}" style="max-height:80px;object-fit:contain;max-width:140px">`:'';
+let creatorName=order.creatorName?order.creatorName.split(' ').slice(0,2).join(' '):'عباس للزجاج',cNameShort=cName.split(' ').slice(0,2).join(' ');
 let infoCardsHtml=buildOrderInfoCards(order,creatorName,cNameShort,'preview'),pausedBanner=getPausedBannerHTML(order),compBanner=getCompensationBannerHTML(order);
 let sandBanner=getSandBannerHTML(order,'background:#fff7ed;border:2px solid #ea580c;color:#9a3412;padding:7px;border-radius:6px;font-weight:bold;text-align:center;margin-bottom:10px;font-size:.95rem');
 
@@ -839,67 +977,144 @@ if(order.rawSpecs){if(order.rawSpecs.struct==='دبل فتراج')activeStages.a
 order.pieces.forEach(p=>p.requiredStages.forEach(s=>activeStages.add((s==='رسم'||s==='رمل')?'رسم ورمل':s)));
 
 previewPagesArray=[];
+
+// 1) طلب زبون كامل
+previewPagesArray.push({title:'طلب\nزبون',type:'customer',html:buildCustomerOrderPageHTML(order,customer)});
+
+// 2) طلب توصيل
+let dTQ=0,dTA=0;
+let dPH=order.pieces.map((p,idx)=>{dTQ+=p.qty;dTA+=getPieceArea(p);return `<tr style="border-bottom:1px solid #bfdbfe"><td style="padding:6px;font-weight:bold;color:#1e40af">${idx+1}</td><td style="padding:6px;direction:ltr;font-weight:bold;font-size:1.05rem;white-space:nowrap">${p.len} × ${p.wid}</td><td style="padding:6px;color:red;font-weight:bold;background:#dbeafe;font-size:1.05rem">${p.qty}</td><td style="padding:6px;font-size:.85rem;color:#4b5563"></td></tr>`}).join('');
+previewPagesArray.push({
+title:'طلب\nتوصيل',type:'delivery',
+html:`<div style="display:flex;justify-content:center;align-items:center;gap:15px;border-bottom:2px solid #283593;padding-bottom:10px;margin-bottom:10px"><div style="text-align:center;color:#283593"><h2 style="margin:0;font-size:1.35rem">${companyName}</h2></div>${logoHTML}</div><div style="background:#283593;color:#fff;padding:10px;text-align:center;font-size:1.3rem;font-weight:bold;border-radius:6px;margin-bottom:10px">طلب توصيل</div>${pausedBanner}${compBanner}${infoCardsHtml}${getDeliveryRegionBoxHTML(order,'preview')}${sandBanner}<div style="background:#fefce8;border:2px solid #f59e0b;border-radius:6px;padding:9px;font-size:.92rem;font-weight:bold;color:#854d0e;text-align:center;margin-bottom:10px">${formatGlassSpec(order.glassSpec)}</div><div style="border:1px solid #1e3a8a;border-radius:6px;background:#eff6ff;overflow:hidden"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.9rem"><tr style="background:#1e3a8a;color:#fff"><th style="padding:6px">الرقم</th><th style="padding:6px">القياسات</th><th style="padding:6px">العدد</th><th style="padding:6px">تدقيق ✓</th></tr>${dPH}</table></div><div style="display:flex;gap:10px;margin-top:14px"><div style="flex:1;background:#eff6ff;border:1px solid #bfdbfe;padding:9px;border-radius:8px;text-align:center"><div style="color:#1e3a8a;font-size:.88rem;font-weight:bold">عدد القطع</div><div style="color:#dc2626;font-size:1.25rem;font-weight:bold">${dTQ}</div></div><div style="flex:1;background:#f0fdf4;border:1px solid #bbf7d0;padding:9px;border-radius:8px;text-align:center"><div style="color:#047857;font-size:.88rem;font-weight:bold">الأمتار المربعة</div><div style="color:#dc2626;font-size:1.25rem;font-weight:bold;direction:ltr">${dTA.toFixed(2)} m2</div></div></div><div style="display:flex;justify-content:space-around;margin-top:18px;font-weight:bold;font-size:.9rem;color:#4b5563"><div style="text-align:center">السائق<br><br>_______</div><div style="text-align:center">المستلم<br><br>_______</div></div>`
+});
+
+// 3) صفحات مراحل الإنتاج
 activeStages.forEach(stage=>{
 let sp=[];
 order.pieces.forEach((p,idx)=>{let b=false;if(stage==='الإنتاج'||['قص','دبل فتراج','تربلكس','توصيل','تركيب'].includes(stage))b=true;else if(stage==='فرن (دخول)'||stage==='فرن (خروج)'||stage==='فرن'){if(p.requiredStages.includes(stage)||p.requiredStages.includes('فرن')||(order.rawSpecs&&(order.rawSpecs.type1==='سيكوريت'||order.rawSpecs.type2==='سيكوريت')))b=true}else if(p.requiredStages.map(s=>(s==='رسم'||s==='رمل')?'رسم ورمل':s).includes(stage))b=true;if(b)sp.push({piece:p,originalIdx:idx})});
 if(!sp.length)return;let tQ=0,tA=0;
-let pH=sp.map(x=>{let p=x.piece,dl=parseFloat(p.len),dw=parseFloat(p.wid);if(stage==='قص'&&order.orderType!=='labor'){dl+=.3;dw+=.3}dl=Math.round(dl*10)/10;dw=Math.round(dw*10)/10;tQ+=p.qty;tA+=getPieceArea(p);return `<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:6px;font-weight:bold;color:#1e3a8a">${x.originalIdx+1}</td><td style="padding:6px;direction:ltr;font-weight:bold;font-size:1.1rem;white-space:nowrap">${dl} × ${dw}</td><td style="padding:6px;color:red;font-weight:bold;background:#fee2e2;font-size:1.1rem">${p.qty}</td></tr>`}).join('');
+const addCm=(stage==='قص'&&order.orderType!=='labor')?(cutAllowanceMm/10):0;
+let pH=sp.map(x=>{let p=x.piece,dl=parseFloat(p.len)+addCm,dw=parseFloat(p.wid)+addCm;dl=Math.round(dl*10)/10;dw=Math.round(dw*10)/10;tQ+=p.qty;tA+=getPieceArea(p);return `<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:6px;font-weight:bold;color:#1e3a8a">${x.originalIdx+1}</td><td style="padding:6px;direction:ltr;font-weight:bold;font-size:1.1rem;white-space:nowrap">${dl} × ${dw}</td><td style="padding:6px;color:red;font-weight:bold;background:#fee2e2;font-size:1.1rem">${p.qty}</td></tr>`}).join('');
 let lB=order.orderType==='labor'?`<div style="background:#fef08a;color:#a16207;font-weight:bold;font-size:1.2rem;margin-bottom:10px;padding:5px;border-radius:5px">طلب أجور وعمل للغير (زجاج الزبون)</div>`:'';
-let rB=getRegionBannerHTML(order,'background:#f0fdf4;border:2px solid #10b981;color:#047857;padding:8px;border-radius:6px;font-weight:bold;text-align:center;margin-bottom:10px;font-size:1.1rem');
-previewPagesArray.push({title:`طلب\n${stage}`,type:'stage',html:`<div style="display:flex;justify-content:center;align-items:center;gap:15px;border-bottom:2px solid #283593;padding-bottom:10px;margin-bottom:10px"><div style="text-align:center;color:#283593"><h2 style="margin:0;font-size:1.4rem">${sysCompanyInfo.name||'أبو حسام'}</h2></div>${logoHTML}</div><div style="text-align:center">${lB}</div><div style="background:#283593;color:#fff;padding:10px;text-align:center;font-size:1.3rem;font-weight:bold;border-radius:6px;margin-bottom:10px">طلب ${stage}</div>${pausedBanner}${compBanner}${infoCardsHtml}${rB}${sandBanner}<div style="background:#fefce8;border:2px solid #f59e0b;border-radius:6px;padding:10px;font-size:.95rem;font-weight:bold;color:#854d0e;text-align:center;margin-bottom:10px">${formatGlassSpec(order.glassSpec)}</div><div style="border:1px solid #1e3a8a;border-radius:6px;background:#f8fafc;overflow:hidden"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.9rem"><tr style="background:#1e3a8a;color:#fff"><th style="padding:6px">الرقم</th><th style="padding:6px">القياسات</th><th style="padding:6px">العدد</th></tr>${pH}</table></div><div style="display:flex;gap:10px;margin-top:15px"><div style="flex:1;background:#eff6ff;border:1px solid #bfdbfe;padding:10px;border-radius:8px;text-align:center"><div style="color:#1e3a8a;font-size:.9rem;font-weight:bold;margin-bottom:5px">عدد القطع</div><div style="color:#dc2626;font-size:1.3rem;font-weight:bold">${tQ}</div></div><div style="flex:1;background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:8px;text-align:center"><div style="color:#047857;font-size:.9rem;font-weight:bold;margin-bottom:5px">الأمتار المربعة</div><div style="color:#dc2626;font-size:1.3rem;font-weight:bold;direction:ltr">${tA.toFixed(2)} m2</div></div></div>`});
+let rB=(hasDeliveryOrInstall(order)&&order.rawSpecs&&order.rawSpecs.region)?`<div class="delivery-region-print">المنطقة: ${escapeAttr(order.rawSpecs.region)}</div>`:'';
+let cutBadge=(stage==='قص'&&order.orderType!=='labor')?`<div style="text-align:center"><span class="cut-allowance-badge">زيادة القص: ${cutAllowanceMm} ملم</span></div>`:'';
+previewPagesArray.push({title:`طلب\n${stage}`,type:'stage',html:`<div style="display:flex;justify-content:center;align-items:center;gap:15px;border-bottom:2px solid #283593;padding-bottom:10px;margin-bottom:10px"><div style="text-align:center;color:#283593"><h2 style="margin:0;font-size:1.35rem">${companyName}</h2></div>${logoHTML}</div><div style="text-align:center">${lB}</div><div style="background:#283593;color:#fff;padding:10px;text-align:center;font-size:1.3rem;font-weight:bold;border-radius:6px;margin-bottom:10px">طلب ${stage}</div>${cutBadge}${pausedBanner}${compBanner}${infoCardsHtml}${rB}${sandBanner}<div style="background:#fefce8;border:2px solid #f59e0b;border-radius:6px;padding:10px;font-size:.95rem;font-weight:bold;color:#854d0e;text-align:center;margin-bottom:10px">${formatGlassSpec(order.glassSpec)}</div><div style="border:1px solid #1e3a8a;border-radius:6px;background:#f8fafc;overflow:hidden"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.9rem"><tr style="background:#1e3a8a;color:#fff"><th style="padding:6px">الرقم</th><th style="padding:6px">القياسات</th><th style="padding:6px">العدد</th></tr>${pH}</table></div><div style="display:flex;gap:10px;margin-top:15px"><div style="flex:1;background:#eff6ff;border:1px solid #bfdbfe;padding:10px;border-radius:8px;text-align:center"><div style="color:#1e3a8a;font-size:.9rem;font-weight:bold;margin-bottom:5px">عدد القطع</div><div style="color:#dc2626;font-size:1.3rem;font-weight:bold">${tQ}</div></div><div style="flex:1;background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:8px;text-align:center"><div style="color:#047857;font-size:.9rem;font-weight:bold;margin-bottom:5px">الأمتار المربعة</div><div style="color:#dc2626;font-size:1.3rem;font-weight:bold;direction:ltr">${tA.toFixed(2)} m2</div></div></div>`});
 });
 
-let tLQ=0,tLA=0;
-let lPH=order.pieces.map((p,idx)=>{tLQ+=p.qty;tLA+=getPieceArea(p);return `<tr style="border-bottom:1px solid #bfdbfe"><td style="padding:6px;font-weight:bold;color:#1e40af">${idx+1}</td><td style="padding:6px;direction:ltr;font-weight:bold;font-size:1.1rem;white-space:nowrap">${Math.round(parseFloat(p.len)*10)/10} × ${Math.round(parseFloat(p.wid)*10)/10}</td><td style="padding:6px;color:red;font-weight:bold;background:#dbeafe;font-size:1.1rem">${p.qty}</td><td style="padding:6px;font-size:.85rem;color:#4b5563"></td><td style="padding:6px;font-size:.85rem;color:#4b5563">${p.notes||'-'}</td></tr>`}).join('');
-let lRB=getRegionBannerHTML(order,'background:#f0fdf4;border:2px solid #10b981;color:#047857;padding:8px;border-radius:6px;font-weight:bold;text-align:center;margin-bottom:10px;font-size:1.1rem');
-previewPagesArray.push({title:'طلب\nتحميل',type:'loading',html:`<div style="display:flex;justify-content:center;align-items:center;gap:15px;border-bottom:2px solid #283593;padding-bottom:10px;margin-bottom:10px"><div style="text-align:center;color:#283593"><h2 style="margin:0;font-size:1.4rem">${sysCompanyInfo.name||'أبو حسام'}</h2></div>${logoHTML}</div><div style="background:#1e3a8a;color:#fff;padding:10px;text-align:center;font-size:1.3rem;font-weight:bold;border-radius:6px;margin-bottom:10px">طلب تحميل</div>${pausedBanner}${compBanner}${infoCardsHtml}${lRB}<div style="border:1px solid #1e3a8a;border-radius:6px;background:#eff6ff;overflow:hidden"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.9rem"><tr style="background:#1e3a8a;color:#fff"><th style="padding:6px">الرقم</th><th style="padding:6px">القياسات</th><th style="padding:6px">العدد</th><th style="padding:6px">تدقيق ✓</th><th style="padding:6px">ملاحظات</th></tr>${lPH}</table></div><div style="display:flex;gap:10px;margin-top:15px"><div style="flex:1;background:#eff6ff;border:1px solid #bfdbfe;padding:10px;border-radius:8px;text-align:center"><div style="color:#1e3a8a;font-size:.9rem;font-weight:bold;margin-bottom:5px">عدد القطع</div><div style="color:#dc2626;font-size:1.3rem;font-weight:bold">${tLQ}</div></div><div style="flex:1;background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:8px;text-align:center"><div style="color:#047857;font-size:.9rem;font-weight:bold;margin-bottom:5px">الأمتار المربعة</div><div style="color:#dc2626;font-size:1.3rem;font-weight:bold;direction:ltr">${tLA.toFixed(2)} m2</div></div></div><div style="display:flex;justify-content:space-around;margin-top:20px;font-weight:bold;font-size:.9rem;color:#4b5563"><div style="text-align:center">مسؤول الباب والمستودع<br><br>_______</div><div style="text-align:center">المستلم (السائق)<br><br>_______</div></div>`});
-
-let llH=savedLogo?`<img src="${savedLogo}" style="max-height:55px;max-width:90%;object-fit:contain">`:`<span style="font-weight:bold;font-size:18px">${sysCompanyInfo.name||'الزجاج'}</span>`;
+// 4) الإتيكيت
+let llH=savedLogo?`<img src="${savedLogo}" alt="${companyName}" style="max-height:48px;max-width:95%;object-fit:contain">`:`<span style="font-weight:bold;font-size:17px">${companyName}</span>`;
+let thLabel=getDisplayThickness(order);
 let totOQ=order.pieces.reduce((s,p)=>s+p.qty,0),labH=`<div style="text-align:center;color:#1e3a8a;margin-bottom:15px;width:100%"><h2 style="margin:0">نموذج الإتيكيت</h2><p style="margin:5px 0 0;color:#ef4444;font-weight:bold">(اسحب لرؤية باقي الملصقات)</p></div><div style="display:flex;flex-direction:column;gap:15px;align-items:center;padding-bottom:30px;width:100%">`;
-let lc=0;for(let i=0;i<order.pieces.length;i++){let p=order.pieces[i];for(let q=1;q<=p.qty;q++){if(lc>=20)break;labH+=`<div style="width:100%;max-width:320px;border:2px solid #1e3a8a;border-radius:8px;padding:10px;display:flex;flex-direction:column;background:#fff;box-shadow:0 4px 6px rgba(0,0,0,.2);margin:0 auto"><div style="display:flex;justify-content:center;align-items:center;border-bottom:2px solid #cbd5e1;padding-bottom:5px;margin-bottom:5px;min-height:60px">${llH}</div><div style="display:flex;flex-direction:column;gap:5px"><div style="display:flex;justify-content:space-between;font-size:14px;border-bottom:1px dashed #e5e7eb;padding-bottom:3px"><span>الزبون:</span><b style="font-size:15px;color:#047857">${cName}</b></div><div style="display:flex;justify-content:space-between;font-size:14px;border-bottom:1px dashed #e5e7eb;padding-bottom:3px"><span>الطلب:</span><span class="badge-order-id" style="font-size:1rem;padding:0 5px">${order.id}</span></div><div style="display:flex;justify-content:space-between;font-size:14px"><span>القطعة:</span><b style="color:#dc2626">${i+1} (نسخة ${q}/${p.qty})</b></div></div><div style="text-align:center;font-size:26px;font-weight:bold;direction:ltr;margin-top:10px;background:#e0f2fe;color:#1e3a8a;border:1px solid #bfdbfe;border-radius:4px;padding:8px">${p.len} × ${p.wid}</div></div>`;lc++}}
+let lc=0;const labelQRs=[];
+for(let i=0;i<order.pieces.length;i++){
+let p=order.pieces[i];
+const stagesTxt=getPieceStagesLabel(order,p);
+for(let q=1;q<=p.qty;q++){
+if(lc>=20)break;
+const qrId=`qr-prev-lbl-${order.id}-${i}-${q}`;
+labelQRs.push({id:qrId,token:qrValue,size:64});
+labH+=`<div style="width:100%;max-width:335px;border:2px solid #1e3a8a;border-radius:8px;padding:10px;display:flex;flex-direction:column;background:#fff;box-shadow:0 4px 6px rgba(0,0,0,.2);margin:0 auto">
+<div style="display:flex;justify-content:center;align-items:center;border-bottom:2px solid #cbd5e1;padding-bottom:5px;margin-bottom:5px;min-height:50px">${llH}</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;justify-content:space-between;font-size:13.5px"><span>الزبون:</span><b style="color:#047857">${cName}</b></div>
+<div style="display:flex;justify-content:space-between;font-size:13.5px"><span>الطلب:</span><span class="badge-order-id" style="font-size:.95rem;padding:0 6px">${order.id}</span></div>
+<div style="display:flex;justify-content:space-between;font-size:13.5px"><span>السماكة:</span><b style="color:#1e3a8a;direction:ltr">${thLabel} mm</b></div>
+<div style="display:flex;justify-content:space-between;font-size:13.5px"><span>القطعة:</span><b style="color:#dc2626">${i+1} (نسخة ${q}/${p.qty})</b></div>
+</div>
+<div class="label-stages-box">المراحل: ${stagesTxt}</div>
+<div style="text-align:center;font-size:24px;font-weight:bold;direction:ltr;margin-top:8px;background:#e0f2fe;color:#1e3a8a;border:1px solid #bfdbfe;border-radius:4px;padding:6px">${p.len} × ${p.wid}</div>
+${cleanQRHTML(qrId,'امسح لفتح طلب الزبون')}
+</div>`;
+lc++;
+}
+}
 if(totOQ>20)labH+=`<div style="width:100%;text-align:center;color:#ef4444;font-weight:bold;margin-top:10px">(أظهرنا 20 ملصقاً فقط للمعاينة)</div>`;
-previewPagesArray.push({title:'الإتيكيت',html:labH+'</div>',type:'labels'});
+previewPagesArray.push({title:'الإتيكيت',html:labH+'</div>',type:'labels',qrTargets:labelQRs});
+
 if(order.images&&order.images.length)order.images.forEach((img,idx)=>previewPagesArray.push({title:`مخطط\n${idx+1}`,type:'image',html:`<div style="text-align:center;color:#1e3a8a;margin-bottom:15px"><h2 style="margin:0;font-size:1.3rem">مخطط مرفق (رقم الطلب: ${order.id})</h2></div><div style="display:flex;justify-content:center;align-items:center;background:#f8fafc;border:2px dashed #cbd5e1;border-radius:8px;padding:10px;height:400px;box-sizing:border-box"><img src="${img}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:4px"></div>`}));
 
-currentPreviewIndex=0;document.getElementById('fixed-preview-modal').style.display='flex';generateHiddenPrintContent(order,cName,activeStages);renderCurrentPreviewPage();
+currentPreviewIndex=0;document.getElementById('fixed-preview-modal').style.display='flex';
+generateHiddenPrintContent(order,customer,qrValue,activeStages);
+renderCurrentPreviewPage();
 }
 
 function renderCurrentPreviewPage(){
 let w=document.getElementById('preview-scale-wrapper'),p=document.getElementById('preview-body-container'),cp=previewPagesArray[currentPreviewIndex];
 w.innerHTML=cp.html;document.getElementById('preview-page-indicator').innerText=`صفحة ${currentPreviewIndex+1} من ${previewPagesArray.length}\n(${cp.title})`;
 document.getElementById('btn-prev-page').disabled=(currentPreviewIndex===0);document.getElementById('btn-next-page').disabled=(currentPreviewIndex===previewPagesArray.length-1);
-w.style.transform='translate(-50%,-50%) scale(1)';
-setTimeout(()=>{if(cp.type==='labels'){w.style.position='relative';w.style.transform='none';w.style.top='0';w.style.left='0';w.style.margin='20px auto';w.style.maxWidth='100%';p.style.overflowY='auto';p.style.alignItems='flex-start'}else{w.style.position='absolute';w.style.top='50%';w.style.left='50%';w.style.margin='0';p.style.overflowY='hidden';p.style.alignItems='center';let sc=Math.min((p.clientWidth-20)/w.offsetWidth,(p.clientHeight-20)/w.offsetHeight);w.style.transform=`translate(-50%,-50%) scale(${sc})`}},10);
+p.scrollTop=0;
+setTimeout(()=>{
+if(cp.qrTargets&&cp.qrTargets.length){cp.qrTargets.forEach(q=>renderQRCodeInto(document.getElementById(q.id),q.token,q.size))}
+},20);
 }
 function nextPreviewPage(){if(currentPreviewIndex<previewPagesArray.length-1){currentPreviewIndex++;renderCurrentPreviewPage()}}
 function prevPreviewPage(){if(currentPreviewIndex>0){currentPreviewIndex--;renderCurrentPreviewPage()}}
 function closeFixedPreview(){document.getElementById('fixed-preview-modal').style.display='none'}
 
-function generateHiddenPrintContent(order,cName,activeStages){
-let pH='',llH=savedLogo?`<img src="${savedLogo}" style="max-height:45px;max-width:90%;object-fit:contain">`:`<span style="font-weight:bold;font-size:16px">${sysCompanyInfo.name||'أبو حسام'}</span>`;
-let ilH=savedLogo?`<img src="${savedLogo}" class="invoice-logo-img">`:'',isL=order.orderType==='labor';
+function generateHiddenPrintContent(order,customer,qrValue,activeStages){
+const cName=(customer&&customer.name)||'غير محدد';
+const companyName=sysCompanyInfo.name||'شركة عباس للزجاج';
+const cutAllowanceMm=getOrderCutAllowanceMm(order);
+let pH='',llH=savedLogo?`<img src="${savedLogo}" alt="${companyName}" style="max-height:42px;max-width:95%;object-fit:contain">`:`<span style="font-weight:bold;font-size:15px">${companyName}</span>`;
+let ilH=savedLogo?`<img src="${savedLogo}" alt="${companyName}" class="invoice-logo-img">`:'',isL=order.orderType==='labor';
 let lT=isL?`<div style="text-align:center;background:#fef08a;padding:5px;margin-bottom:10px;font-weight:bold;border:1px solid #ca8a04;-webkit-print-color-adjust:exact">قسم الأجور وعمل للغير</div>`:'';
-let cn=order.creatorName?order.creatorName.split(' ').slice(0,2).join(' '):'أبو حسام',cns=cName.split(' ').slice(0,2).join(' ');
+let cn=order.creatorName?order.creatorName.split(' ').slice(0,2).join(' '):'عباس للزجاج',cns=cName.split(' ').slice(0,2).join(' ');
 let pIC=buildOrderInfoCards(order,cn,cns,'print'),pB=getPausedBannerHTML(order),cB=getCompensationBannerHTML(order);
 let pSB=getSandBannerHTML(order,'background:#fff7ed!important;border:2px solid #ea580c;color:#9a3412!important;padding:10px;border-radius:6px;font-weight:bold;text-align:center;margin-bottom:15px;font-size:1.15rem;-webkit-print-color-adjust:exact;print-color-adjust:exact');
-let pRB=getRegionBannerHTML(order,'background:#f0fdf4!important;border:2px solid #10b981;color:#047857!important;padding:8px;border-radius:6px;font-weight:bold;text-align:center;margin-bottom:10px;font-size:1.1rem;-webkit-print-color-adjust:exact;print-color-adjust:exact');
+let pRB=getDeliveryRegionBoxHTML(order,'print');
+let stagesSummary=getOrderStagesSummary(order);
+let pStagesB=stagesSummary?`<div class="customer-stages-banner" style="font-size:1.1rem;margin-bottom:15px;-webkit-print-color-adjust:exact;print-color-adjust:exact">مراحل الطلب: ${stagesSummary}</div>`:'';
 
+// 1) طلب زبون
+let cTQ=0,cTA=0;
+pH+=`<div class="a4-page"><div class="invoice-header"><div class="invoice-logo-container">${ilH}</div><div class="invoice-company-info"><h1>${companyName}</h1></div></div><div class="invoice-title"><h2 style="background:#059669!important;color:#fff!important;-webkit-print-color-adjust:exact">طلب زبون</h2></div>${pB}${cB}${pIC}${pStagesB}${pSB}<div class="invoice-spec"><b>مواصفات الزجاج:</b> ${formatGlassSpec(order.glassSpec)}</div><table class="invoice-table"><thead><tr><th style="width:70px">الرقم</th><th>الطول (سم)</th><th>العرض (سم)</th><th style="width:110px">العدد</th></tr></thead><tbody>`;
+order.pieces.forEach((p,idx)=>{cTQ+=p.qty;cTA+=getPieceArea(p);pH+=`<tr><td style="font-weight:bold">${idx+1}</td><td style="direction:ltr;font-weight:bold">${p.len}</td><td style="direction:ltr;font-weight:bold">${p.wid}</td><td style="color:red;font-weight:bold;font-size:1.25rem">${p.qty}</td></tr>`});
+pH+=`</tbody></table><div style="display:flex;gap:15px;margin-top:20px"><div style="flex:1;border:2px solid #1e3a8a;padding:10px;border-radius:8px;text-align:center;background:#eff6ff!important">عدد القطع: <b style="color:red">${cTQ}</b></div><div style="flex:1;border:2px solid #059669;padding:10px;border-radius:8px;text-align:center;background:#f0fdf4!important">الأمتار المربعة: <b style="color:red;direction:ltr">${cTA.toFixed(2)} m2</b></div></div></div>`;
+
+// 2) طلب توصيل
+let tLQ=0,tLA=0;
+pH+=`<div class="a4-page"><div class="invoice-header"><div class="invoice-logo-container">${ilH}</div><div class="invoice-company-info"><h1>${companyName}</h1></div></div><div class="invoice-title"><h2 style="background:#1e3a8a!important;color:#fff!important;-webkit-print-color-adjust:exact">طلب توصيل</h2></div>${pB}${cB}${pIC}${pRB}${pSB}<div class="invoice-spec"><b>مواصفات الزجاج:</b> ${formatGlassSpec(order.glassSpec)}</div><table class="invoice-table"><thead><tr><th style="width:50px">الرقم</th><th>الطول (سم)</th><th>العرض (سم)</th><th style="width:80px">العدد</th><th style="width:80px">تدقيق</th><th>ملاحظات</th></tr></thead><tbody>`;
+order.pieces.forEach((p,idx)=>{tLQ+=p.qty;tLA+=getPieceArea(p);pH+=`<tr><td style="font-weight:bold">${idx+1}</td><td style="direction:ltr;font-weight:bold">${p.len}</td><td style="direction:ltr;font-weight:bold">${p.wid}</td><td style="color:red;font-weight:bold;font-size:1.25rem;background:#dbeafe!important">${p.qty}</td><td></td><td style="text-align:right">${p.notes||''}</td></tr>`});
+pH+=`</tbody></table><div style="display:flex;gap:15px;margin-top:20px"><div style="flex:1;border:2px solid #1e3a8a;padding:10px;border-radius:8px;text-align:center;background:#eff6ff!important">عدد القطع: <b style="color:red">${tLQ}</b></div><div style="flex:1;border:2px solid #059669;padding:10px;border-radius:8px;text-align:center;background:#f0fdf4!important">الأمتار المربعة: <b style="color:red;direction:ltr">${tLA.toFixed(2)} m2</b></div></div><div style="display:flex;justify-content:space-between;margin-top:40px;font-weight:bold;font-size:1.2rem;text-align:center"><div style="flex:1">توقيع مسؤول الباب والمستودع<br><br>________________</div><div style="flex:1">توقيع المستلم (السائق)<br><br>________________</div><div style="flex:1">توقيع الزبون<br><br>________________</div></div></div>`;
+
+// 3) صفحات مراحل الشغل
 activeStages.forEach(stage=>{
 let sp=[];order.pieces.forEach((p,idx)=>{let b=false;if(stage==='الإنتاج'||['قص','دبل فتراج','تربلكس','توصيل','تركيب'].includes(stage))b=true;else if(stage==='فرن (دخول)'||stage==='فرن (خروج)'||stage==='فرن'){if(p.requiredStages.includes(stage)||p.requiredStages.includes('فرن')||(order.rawSpecs&&(order.rawSpecs.type1==='سيكوريت'||order.rawSpecs.type2==='سيكوريت')))b=true}else if(p.requiredStages.map(s=>(s==='رسم'||s==='رمل')?'رسم ورمل':s).includes(stage))b=true;if(b)sp.push({piece:p,originalIdx:idx})});
 if(!sp.length)return;let tQ=0,tA=0;
-pH+=`<div class="a4-page"><div class="invoice-header"><div class="invoice-logo-container">${ilH}</div><div class="invoice-company-info"><h1>${sysCompanyInfo.name||'أبو حسام'}</h1></div></div>${lT}<div class="invoice-title"><h2>طلب ${stage}</h2></div>${pB}${cB}${pIC}${pRB}${pSB}<div class="invoice-spec"><b>مواصفات الزجاج:</b> ${formatGlassSpec(order.glassSpec)}</div><table class="invoice-table"><thead><tr><th style="width:50px">الرقم</th><th>الطول (سم)</th><th>العرض (سم)</th><th style="width:80px">العدد</th><th>الإضافات / العمل</th></tr></thead><tbody>`;
-sp.forEach(x=>{let p=x.piece;tQ+=p.qty;tA+=getPieceArea(p);let dl=parseFloat(p.len),dw=parseFloat(p.wid);if(stage==='قص'&&!isL){dl+=.3;dw+=.3}pH+=`<tr><td style="font-weight:bold">${x.originalIdx+1}</td><td style="direction:ltr;font-weight:bold;white-space:nowrap">${Math.round(dl*10)/10}</td><td style="direction:ltr;font-weight:bold;white-space:nowrap">${Math.round(dw*10)/10}</td><td style="color:red;font-weight:bold;font-size:1.3rem">${p.qty}</td><td style="font-size:1rem;text-align:right"><div style="color:#047857;font-weight:bold">${p.servicesTxt||'-'}</div><div style="color:#4b5563">${p.notes||''}</div></td></tr>`});
+let stageReg=(hasDeliveryOrInstall(order)&&order.rawSpecs&&order.rawSpecs.region)?`<div class="delivery-region-print">المنطقة: ${escapeAttr(order.rawSpecs.region)}</div>`:'';
+let cutInfo=(stage==='قص'&&!isL)?`<div style="text-align:center"><span class="cut-allowance-badge">زيادة القص: ${cutAllowanceMm} ملم</span></div>`:'';
+pH+=`<div class="a4-page"><div class="invoice-header"><div class="invoice-logo-container">${ilH}</div><div class="invoice-company-info"><h1>${companyName}</h1></div></div>${lT}<div class="invoice-title"><h2>طلب ${stage}</h2></div>${cutInfo}${pB}${cB}${pIC}${stageReg}${pSB}<div class="invoice-spec"><b>مواصفات الزجاج:</b> ${formatGlassSpec(order.glassSpec)}</div><table class="invoice-table"><thead><tr><th style="width:50px">الرقم</th><th>الطول (سم)</th><th>العرض (سم)</th><th style="width:80px">العدد</th><th>الإضافات / العمل</th></tr></thead><tbody>`;
+const addCm=(stage==='قص'&&!isL)?(cutAllowanceMm/10):0;
+sp.forEach(x=>{let p=x.piece;tQ+=p.qty;tA+=getPieceArea(p);let dl=parseFloat(p.len)+addCm,dw=parseFloat(p.wid)+addCm;pH+=`<tr><td style="font-weight:bold">${x.originalIdx+1}</td><td style="direction:ltr;font-weight:bold;white-space:nowrap">${Math.round(dl*10)/10}</td><td style="direction:ltr;font-weight:bold;white-space:nowrap">${Math.round(dw*10)/10}</td><td style="color:red;font-weight:bold;font-size:1.3rem">${p.qty}</td><td style="font-size:1rem;text-align:right"><div style="color:#047857;font-weight:bold">${p.servicesTxt||'-'}</div><div style="color:#4b5563">${p.notes||''}</div></td></tr>`});
 pH+=`</tbody></table><div style="display:flex;gap:15px;margin-top:20px"><div style="flex:1;border:2px solid #1e3a8a;padding:10px;border-radius:8px;text-align:center;background:#eff6ff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact"><span style="font-size:1.1rem;font-weight:bold;color:#1e3a8a">عدد القطع:</span> <span style="font-size:1.3rem;font-weight:bold;color:red">${tQ}</span></div><div style="flex:1;border:2px solid #059669;padding:10px;border-radius:8px;text-align:center;background:#f0fdf4!important;-webkit-print-color-adjust:exact;print-color-adjust:exact"><span style="font-size:1.1rem;font-weight:bold;color:#047857">الأمتار المربعة:</span> <span style="font-size:1.3rem;font-weight:bold;color:red;direction:ltr;display:inline-block">${tA.toFixed(2)} m2</span></div></div></div>`;
 });
 
-let tLQ=0,tLA=0;
-pH+=`<div class="a4-page"><div class="invoice-header"><div class="invoice-logo-container">${ilH}</div><div class="invoice-company-info"><h1>${sysCompanyInfo.name||'أبو حسام'}</h1></div></div><div class="invoice-title"><h2 style="background:#1e3a8a;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact">طلب تحميل</h2></div>${pB}${cB}${pIC}${pRB}<div class="invoice-spec" style="border-right-color:#1e3a8a;background:#eff6ff;color:#1e40af;-webkit-print-color-adjust:exact;print-color-adjust:exact"><b>مواصفات الزجاج:</b> ${formatGlassSpec(order.glassSpec)}</div><table class="invoice-table"><thead><tr style="background:#1e3a8a!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact"><th style="width:50px">الرقم</th><th>الطول (سم)</th><th>العرض (سم)</th><th style="width:80px">العدد</th><th style="width:80px">تدقيق</th><th>ملاحظات</th></tr></thead><tbody>`;
-order.pieces.forEach((p,idx)=>{tLQ+=p.qty;tLA+=getPieceArea(p);pH+=`<tr><td style="font-weight:bold">${idx+1}</td><td style="direction:ltr;font-weight:bold;white-space:nowrap">${Math.round(parseFloat(p.len)*10)/10}</td><td style="direction:ltr;font-weight:bold;white-space:nowrap">${Math.round(parseFloat(p.wid)*10)/10}</td><td style="color:red;font-weight:bold;font-size:1.3rem;background:#fee2e2!important;-webkit-print-color-adjust:exact;print-color-adjust:exact">${p.qty}</td><td style="border:1px solid #cbd5e1"></td><td style="font-size:1rem;text-align:right"><div style="color:#4b5563">${p.notes||''}</div></td></tr>`});
-pH+=`</tbody></table><div style="display:flex;gap:15px;margin-top:20px"><div style="flex:1;border:2px solid #1e3a8a;padding:10px;border-radius:8px;text-align:center;background:#eff6ff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact"><span style="font-size:1.1rem;font-weight:bold;color:#1e3a8a">عدد القطع:</span> <span style="font-size:1.3rem;font-weight:bold;color:red">${tLQ}</span></div><div style="flex:1;border:2px solid #059669;padding:10px;border-radius:8px;text-align:center;background:#f0fdf4!important;-webkit-print-color-adjust:exact;print-color-adjust:exact"><span style="font-size:1.1rem;font-weight:bold;color:#047857">الأمتار المربعة:</span> <span style="font-size:1.3rem;font-weight:bold;color:red;direction:ltr;display:inline-block">${tLA.toFixed(2)} m2</span></div></div><div style="display:flex;justify-content:space-between;margin-top:40px;font-weight:bold;font-size:1.2rem;text-align:center"><div style="flex:1">توقيع مسؤول الباب والمستودع<br><br>________________</div><div style="flex:1">توقيع المستلم (السائق)<br><br>________________</div><div style="flex:1">توقيع الزبون<br><br>________________</div></div></div>`;
-
+// 4) الإتيكيت
+const thLabel=getDisplayThickness(order);
+const printLabelQRs=[];
 pH+=`<div class="labels-page"><h2 style="text-align:center;padding-top:10px;border-bottom:2px dashed #ccc;padding-bottom:10px;margin-bottom:20px">ملصقات القطع (الإتيكيت)</h2><div class="labels-container">`;
-order.pieces.forEach((p,idx)=>{for(let q=1;q<=p.qty;q++)pH+=`<div style="width:7.5cm;height:4.5cm;border:2px solid #000;border-radius:8px;padding:8px;display:flex;flex-direction:column;justify-content:space-between;font-family:Arial,sans-serif;background:#fff;box-sizing:border-box;page-break-inside:avoid"><div style="display:flex;justify-content:center;align-items:center;border-bottom:2px solid #000;padding-bottom:3px;margin-bottom:3px;min-height:45px">${llH}</div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>الزبون:</span><b style="font-size:14px">${cName}</b></div><div style="display:flex;justify-content:space-between;font-size:13px"><span>طلب رقم:</span><span class="badge-order-id" style="font-size:.9rem;padding:0 5px">${order.id}</span></div><div style="display:flex;justify-content:space-between;font-size:13px"><span>القطعة:</span><b style="color:#dc2626">${idx+1} (نسخة ${q}/${p.qty})</b></div></div><div style="text-align:center;font-size:22px;font-weight:bold;direction:ltr;margin-top:3px;background:#f3f4f6!important;-webkit-print-color-adjust:exact;border-radius:4px;padding:2px;white-space:nowrap">${p.len} × ${p.wid}</div></div>`});
+order.pieces.forEach((p,idx)=>{
+const stagesTxt=getPieceStagesLabel(order,p);
+for(let q=1;q<=p.qty;q++){
+const qId=`qr-print-lbl-${order.id}-${idx}-${q}`;
+printLabelQRs.push({id:qId,token:qrValue,size:52});
+pH+=`<div style="width:7.8cm;min-height:5.6cm;border:2px solid #000;border-radius:8px;padding:7px;display:flex;flex-direction:column;justify-content:space-between;font-family:Arial,sans-serif;background:#fff;box-sizing:border-box;page-break-inside:avoid">
+<div style="display:flex;justify-content:center;align-items:center;border-bottom:2px solid #000;padding-bottom:3px;margin-bottom:3px;min-height:38px">${llH}</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px;font-size:12.5px">
+<div style="display:flex;justify-content:space-between"><span>الزبون:</span><b>${cName}</b></div>
+<div style="display:flex;justify-content:space-between"><span>الطلب:</span><span class="badge-order-id" style="font-size:.88rem;padding:0 5px">${order.id}</span></div>
+<div style="display:flex;justify-content:space-between"><span>السماكة:</span><b style="direction:ltr">${thLabel} mm</b></div>
+<div style="display:flex;justify-content:space-between"><span>القطعة:</span><b style="color:#dc2626">${idx+1} (${q}/${p.qty})</b></div>
+</div>
+<div class="label-stages-box">المراحل: ${stagesTxt}</div>
+<div style="text-align:center;font-size:20px;font-weight:bold;direction:ltr;margin-top:4px;background:#f3f4f6!important;-webkit-print-color-adjust:exact;border-radius:4px;padding:2px;white-space:nowrap">${p.len} × ${p.wid}</div>
+${cleanQRHTML(qId,'امسح لفتح طلب الزبون')}
+</div>`;
+}
+});
 document.getElementById('print-area').innerHTML=pH+'</div></div>';
+setTimeout(()=>{printLabelQRs.forEach(q=>renderQRCodeInto(document.getElementById(q.id),q.token,q.size))},30);
 }
 
 function executePrint(){window.print()}
