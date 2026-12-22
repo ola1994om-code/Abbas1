@@ -104,12 +104,12 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 .comp-order-banner{background:#fef2f2!important;border:2px solid #dc2626;color:#991b1b!important;padding:8px 12px;border-radius:8px;text-align:center;font-weight:900;font-size:1.05rem;margin-bottom:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .comp-order-reason-text{margin-top:6px;padding-top:6px;border-top:1px dashed #fca5a5;color:#7f1d1d!important;font-size:.98rem;font-weight:bold}
 .paused-order-banner{background:#dc2626!important;color:#fff!important;padding:8px 12px;border-radius:8px;text-align:center;font-weight:900;font-size:1.05rem;margin-bottom:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.label-stages-box{background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:5px;padding:4px 6px;font-size:11.5px;font-weight:900;text-align:center;line-height:1.35;margin-top:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.qr-clean-card{margin-top:8px;border:1.5px solid #0f172a;border-radius:10px;padding:7px 8px;background:#f8fafc;display:flex;align-items:center;justify-content:space-between;gap:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.qr-clean-meta{flex:1;text-align:right;line-height:1.35}
-.qr-clean-title{font-size:11.5px;font-weight:900;color:#0f172a}
-.qr-clean-sub{font-size:10px;color:#475569;font-weight:700}
-.qr-clean-box{background:#fff;padding:3px;border-radius:6px;border:1px solid #cbd5e1;line-height:0}
+.label-stages-box{background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:5px;padding:4px 6px;font-size:11px;font-weight:900;text-align:center;line-height:1.35;margin-top:6px;word-break:break-word;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.qr-clean-card{margin-top:8px;border:1.5px solid #0f172a;border-radius:10px;padding:7px 8px;background:#f8fafc;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.qr-clean-meta{flex:1;min-width:0;text-align:right;line-height:1.35}
+.qr-clean-title{font-size:11px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qr-clean-sub{font-size:9.5px;color:#475569;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qr-clean-box{background:#fff;padding:3px;border-radius:6px;border:1px solid #cbd5e1;line-height:0;flex-shrink:0}
 .delivery-region-box-blue{background:#eff6ff;border:2px solid #2563eb;border-radius:8px;padding:9px 12px;margin-bottom:10px;text-align:center}
 .delivery-region-label-blue{color:#1d4ed8;font-weight:900;font-size:.95rem;margin-bottom:6px}
 .delivery-region-field{width:100%;border:2px solid #2563eb;background:#fff;color:#1e3a8a;font-weight:900;font-size:1.05rem;border-radius:8px;padding:8px 12px;box-sizing:border-box;text-align:center}
@@ -412,6 +412,7 @@ if(raw===undefined||raw===null||raw==='')return 0;
 const n=parseFloat(toEnDigits(raw));
 return isNaN(n)?0:Math.max(0,n);
 }
+
 function buildCustomerOrderPageHTML(order,customer){
 const companyName=(sysCompanyInfo&&sysCompanyInfo.name)||'شركة عباس للزجاج';
 const cName=(customer&&customer.name)||'غير محدد';
@@ -507,6 +508,7 @@ if(order&&order.rawSpecs&&(order.rawSpecs.type1==='سيكوريت'||order.rawSpe
 if(order&&order.rawSpecs&&order.rawSpecs.struct==='دبل فتراج')stages.push('دبل فتراج');
 if(order&&order.rawSpecs&&order.rawSpecs.struct==='تربلكس')stages.push('تربلكس');
 if((order&&order.rawSpecs&&order.rawSpecs.gInstall)||(piece.requiredStages&&piece.requiredStages.includes('تركيب')))stages.push('تركيب');
+if(hasLoading(order))stages.push('تحميل');
 stages.push('توصيل');
 return [...new Set(stages)].join(' ← ');
 }
@@ -521,6 +523,12 @@ if(t&&!all.includes(t))all.push(t);
 });
 });
 return all.join(' ← ');
+}
+
+function hasLoading(order){
+if(!order)return false;
+if(order.orderType==='labor')return false;
+return true;
 }
 
 function hasDeliveryOrInstall(order){
@@ -795,7 +803,7 @@ if(iH){rs.push('تخريق');sl.push('تخريق')}if(edge!=='بدون'){rs.push
 if(t1==='سيكوريت'||t2==='سيكوريت')rs.push('فرن (دخول)','فرن (خروج)')
 if(iS){rs.push('رسم ورمل');sl.push(formatSandText(sC,sS))}
 if(iI){rs.push('تركيب');sl.push('مع تركيب')}
-rs.push('توصيل');
+rs.push('تحميل','توصيل');
 tempPieces.push({id:Date.now().toString(),servicesTxt:sl.join(' ، '),sandCoverage:sC,sandSide:sS,notes,len,wid,qty,area,perimeter:per,requiredStages:[...new Set(rs)],completedStages:[],stageDetails:{},stageProgress:{},isDone:false,isBroken:false});
 document.getElementById('p-length').value='';document.getElementById('p-width').value='';document.getElementById('p-qty').value='1';document.getElementById('p-notes').value='';
 renderTempPieces();
@@ -851,13 +859,13 @@ let btn=document.getElementById('btn-save-order');isSavingOrder=true;btn.disable
 try{
 let oid=String(await getFreshNextOrderIdFromServer());document.getElementById('order-id').value=oid;
 let finalGlassSpec=getGlassSpecString(),gSC=document.getElementById('g-chk-sand').checked;
-let gDel=true;
+let gDel=true,gLoad=true;
 let gInst=document.getElementById('g-chk-install').checked;
-let rawSpecs={struct,type1:document.getElementById('p-type1').value,color1:document.getElementById('p-color1').value,thick1,type2:document.getElementById('p-type2').value,color2:document.getElementById('p-color2').value,thick2:toEnDigits(document.getElementById('p-thick2').value),spacer:toEnDigits(document.getElementById('p-spacer').value),gEdge:document.getElementById('g-p-edge').value,gHoles:document.getElementById('g-chk-holes').checked,gSand:gSC,gSandCoverage:gSC?document.getElementById('g-sand-coverage').value:'',gSandSide:gSC?document.getElementById('g-sand-side').value:'',gInstall:gInst,gDelivery:gDel,cutAllowanceMm:cutMm,region:rVal,isPaused:false};
+let rawSpecs={struct,type1:document.getElementById('p-type1').value,color1:document.getElementById('p-color1').value,thick1,type2:document.getElementById('p-type2').value,color2:document.getElementById('p-color2').value,thick2:toEnDigits(document.getElementById('p-thick2').value),spacer:toEnDigits(document.getElementById('p-spacer').value),gEdge:document.getElementById('g-p-edge').value,gHoles:document.getElementById('g-chk-holes').checked,gSand:gSC,gSandCoverage:gSC?document.getElementById('g-sand-coverage').value:'',gSandSide:gSC?document.getElementById('g-sand-side').value:'',gInstall:gInst,gLoading:gLoad,gDelivery:gDel,cutAllowanceMm:cutMm,region:rVal,isPaused:false};
 let pc=JSON.parse(JSON.stringify(tempPieces));
 pc.forEach(p=>{
 let rs=new Set(p.requiredStages||[]),sl=[];
-rs.add('قص');rs.add('توصيل');
+rs.add('قص');rs.add('تحميل');rs.add('توصيل');
 if(rawSpecs.gEdge!=='بدون'){rs.add('جلخ');sl.push('جلخ '+rawSpecs.gEdge)}
 if(rawSpecs.gHoles){rs.add('تخريق');sl.push('تخريق')}
 if(rawSpecs.gSand){rs.add('رسم ورمل');sl.push(formatSandText(rawSpecs.gSandCoverage,rawSpecs.gSandSide));p.sandCoverage=rawSpecs.gSandCoverage;p.sandSide=rawSpecs.gSandSide}
@@ -894,7 +902,7 @@ let btn=document.getElementById('btn-save-labor-order');isSavingLaborOrder=true;
 try{
 let oid=String(await getFreshNextOrderIdFromServer());document.getElementById('labor-order-id').value=oid;
 let pc=JSON.parse(JSON.stringify(tempLaborPieces));
-let newOrder={id:oid,cid,date:getEnglishDate(),orderType:'labor',glassSpec:`[أجور وعمل للغير]: ${desc}`,rawSpecs:{struct:'أجور',thickness:thick,type1:'أجور',desc,gDelivery:false,gInstall:false,cutAllowanceMm:0,isPaused:false},targetDepartments:[],images:[],pieces:pc,compensations:[],isArchived:false,isDelivered:false,isReady:false,creatorId:currentUser.id,creatorName:currentUser.name};
+let newOrder={id:oid,cid,date:getEnglishDate(),orderType:'labor',glassSpec:`[أجور وعمل للغير]: ${desc}`,rawSpecs:{struct:'أجور',thickness:thick,type1:'أجور',desc,gLoading:false,gDelivery:false,gInstall:false,cutAllowanceMm:0,isPaused:false},targetDepartments:[],images:[],pieces:pc,compensations:[],isArchived:false,isDelivered:false,isReady:false,creatorId:currentUser.id,creatorName:currentUser.name};
 const res=await saveOrdersToServer([newOrder],15000);
 if(!res.ok){alert(`فشل إرسال طلب الأجور للسيرفر!\nالسبب: ${res.message}\n\nقطعك ما زالت محفوظة على الشاشة، أعد المحاولة عند تحسن الإنترنت.`);return}
 db.orders.push(newOrder);localStorage.setItem('sys_orders',JSON.stringify(db.orders));
@@ -989,7 +997,7 @@ let activeStages=new Set(['الإنتاج']);if(order.orderType!=='labor')active
 if(order.rawSpecs){if(order.rawSpecs.struct==='دبل فتراج')activeStages.add('دبل فتراج');if(order.rawSpecs.struct==='تربلكس')activeStages.add('تربلكس');if(order.rawSpecs.type1==='سيكوريت'||order.rawSpecs.type2==='سيكوريت'){activeStages.add('فرن (دخول)');activeStages.add('فرن (خروج)')}}
 order.pieces.forEach(p=>p.requiredStages.forEach(s=>{
   const norm=(s==='رسم'||s==='رمل')?'رسم ورمل':s;
-  if(norm!=='توصيل')activeStages.add(norm);
+  if(norm!=='توصيل'&&norm!=='تحميل')activeStages.add(norm);
 }));
 
 previewPagesArray=[];
@@ -997,7 +1005,17 @@ previewPagesArray=[];
 // 1) طلب زبون كامل
 previewPagesArray.push({title:'طلب\nزبون',type:'customer',html:buildCustomerOrderPageHTML(order,customer)});
 
-// 2) طلب توصيل
+// 2) طلب تحميل (افتراضي للطلبات العادية)
+if(hasLoading(order)){
+let lTQ=0,lTA=0;
+let lPH=order.pieces.map((p,idx)=>{lTQ+=p.qty;lTA+=getPieceArea(p);return `<tr style="border-bottom:1px solid #fde68a"><td style="padding:6px;font-weight:bold;color:#92400e">${idx+1}</td><td style="padding:6px;direction:ltr;font-weight:bold;font-size:1.05rem;white-space:nowrap">${p.len} × ${p.wid}</td><td style="padding:6px;color:#b91c1c;font-weight:bold;background:#fef3c7;font-size:1.05rem">${p.qty}</td><td style="padding:6px;font-size:.85rem;color:#4b5563"></td></tr>`}).join('');
+previewPagesArray.push({
+title:'طلب\nتحميل',type:'loading',
+html:`<div style="display:flex;justify-content:center;align-items:center;gap:15px;border-bottom:2px solid #b45309;padding-bottom:10px;margin-bottom:10px"><div style="text-align:center;color:#92400e"><h2 style="margin:0;font-size:1.35rem">${companyName}</h2></div>${logoHTML}</div><div style="background:#d97706;color:#fff;padding:10px;text-align:center;font-size:1.3rem;font-weight:bold;border-radius:6px;margin-bottom:10px">طلب تحميل</div>${pausedBanner}${compBanner}${infoCardsHtml}${getDeliveryRegionBoxHTML(order,'preview')}${sandBanner}<div style="background:#fefce8;border:2px solid #f59e0b;border-radius:6px;padding:9px;font-size:.92rem;font-weight:bold;color:#854d0e;text-align:center;margin-bottom:10px">${formatGlassSpec(order.glassSpec)}</div><div style="border:1px solid #b45309;border-radius:6px;background:#fffbeb;overflow:hidden"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.9rem"><tr style="background:#92400e;color:#fff"><th style="padding:6px">الرقم</th><th style="padding:6px">القياسات</th><th style="padding:6px">العدد</th><th style="padding:6px">تحميل ✓</th></tr>${lPH}</table></div><div style="display:flex;gap:10px;margin-top:14px"><div style="flex:1;background:#fffbeb;border:1px solid #fcd34d;padding:9px;border-radius:8px;text-align:center"><div style="color:#92400e;font-size:.88rem;font-weight:bold">عدد القطع</div><div style="color:#dc2626;font-size:1.25rem;font-weight:bold">${lTQ}</div></div><div style="flex:1;background:#f0fdf4;border:1px solid #bbf7d0;padding:9px;border-radius:8px;text-align:center"><div style="color:#047857;font-size:.88rem;font-weight:bold">الأمتار المربعة</div><div style="color:#dc2626;font-size:1.25rem;font-weight:bold;direction:ltr">${lTA.toFixed(2)} m2</div></div></div><div style="display:flex;justify-content:space-around;margin-top:18px;font-weight:bold;font-size:.9rem;color:#4b5563"><div style="text-align:center">مسؤول التحميل<br><br>_______</div><div style="text-align:center">السائق<br><br>_______</div></div>`
+});
+}
+
+// 3) طلب توصيل
 let dTQ=0,dTA=0;
 let dPH=order.pieces.map((p,idx)=>{dTQ+=p.qty;dTA+=getPieceArea(p);return `<tr style="border-bottom:1px solid #bfdbfe"><td style="padding:6px;font-weight:bold;color:#1e40af">${idx+1}</td><td style="padding:6px;direction:ltr;font-weight:bold;font-size:1.05rem;white-space:nowrap">${p.len} × ${p.wid}</td><td style="padding:6px;color:red;font-weight:bold;background:#dbeafe;font-size:1.05rem">${p.qty}</td><td style="padding:6px;font-size:.85rem;color:#4b5563"></td></tr>`}).join('');
 previewPagesArray.push({
@@ -1005,9 +1023,9 @@ title:'طلب\nتوصيل',type:'delivery',
 html:`<div style="display:flex;justify-content:center;align-items:center;gap:15px;border-bottom:2px solid #283593;padding-bottom:10px;margin-bottom:10px"><div style="text-align:center;color:#283593"><h2 style="margin:0;font-size:1.35rem">${companyName}</h2></div>${logoHTML}</div><div style="background:#283593;color:#fff;padding:10px;text-align:center;font-size:1.3rem;font-weight:bold;border-radius:6px;margin-bottom:10px">طلب توصيل</div>${pausedBanner}${compBanner}${infoCardsHtml}${getDeliveryRegionBoxHTML(order,'preview')}${sandBanner}<div style="background:#fefce8;border:2px solid #f59e0b;border-radius:6px;padding:9px;font-size:.92rem;font-weight:bold;color:#854d0e;text-align:center;margin-bottom:10px">${formatGlassSpec(order.glassSpec)}</div><div style="border:1px solid #1e3a8a;border-radius:6px;background:#eff6ff;overflow:hidden"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.9rem"><tr style="background:#1e3a8a;color:#fff"><th style="padding:6px">الرقم</th><th style="padding:6px">القياسات</th><th style="padding:6px">العدد</th><th style="padding:6px">تدقيق ✓</th></tr>${dPH}</table></div><div style="display:flex;gap:10px;margin-top:14px"><div style="flex:1;background:#eff6ff;border:1px solid #bfdbfe;padding:9px;border-radius:8px;text-align:center"><div style="color:#1e3a8a;font-size:.88rem;font-weight:bold">عدد القطع</div><div style="color:#dc2626;font-size:1.25rem;font-weight:bold">${dTQ}</div></div><div style="flex:1;background:#f0fdf4;border:1px solid #bbf7d0;padding:9px;border-radius:8px;text-align:center"><div style="color:#047857;font-size:.88rem;font-weight:bold">الأمتار المربعة</div><div style="color:#dc2626;font-size:1.25rem;font-weight:bold;direction:ltr">${dTA.toFixed(2)} m2</div></div></div><div style="display:flex;justify-content:space-around;margin-top:18px;font-weight:bold;font-size:.9rem;color:#4b5563"><div style="text-align:center">السائق<br><br>_______</div><div style="text-align:center">المستلم<br><br>_______</div></div>`
 });
 
-// 3) صفحات مراحل الإنتاج
+// 4) صفحات مراحل الإنتاج
 activeStages.forEach(stage=>{
-if(stage==='توصيل')return;
+if(stage==='توصيل'||stage==='تحميل')return;
 let sp=[];
 order.pieces.forEach((p,idx)=>{let b=false;if(stage==='الإنتاج'||['قص','دبل فتراج','تربلكس','تركيب'].includes(stage))b=true;else if(stage==='فرن (دخول)'||stage==='فرن (خروج)'||stage==='فرن'){if(p.requiredStages.includes(stage)||p.requiredStages.includes('فرن')||(order.rawSpecs&&(order.rawSpecs.type1==='سيكوريت'||order.rawSpecs.type2==='سيكوريت')))b=true}else if(p.requiredStages.map(s=>(s==='رسم'||s==='رمل')?'رسم ورمل':s).includes(stage))b=true;if(b)sp.push({piece:p,originalIdx:idx})});
 if(!sp.length)return;let tQ=0,tA=0;
@@ -1019,7 +1037,7 @@ let cutBadge=(stage==='قص'&&order.orderType!=='labor')?`<div style="text-align
 previewPagesArray.push({title:`طلب\n${stage}`,type:'stage',html:`<div style="display:flex;justify-content:center;align-items:center;gap:15px;border-bottom:2px solid #283593;padding-bottom:10px;margin-bottom:10px"><div style="text-align:center;color:#283593"><h2 style="margin:0;font-size:1.35rem">${companyName}</h2></div>${logoHTML}</div><div style="text-align:center">${lB}</div><div style="background:#283593;color:#fff;padding:10px;text-align:center;font-size:1.3rem;font-weight:bold;border-radius:6px;margin-bottom:10px">طلب ${stage}</div>${cutBadge}${pausedBanner}${compBanner}${infoCardsHtml}${rB}${sandBanner}<div style="background:#fefce8;border:2px solid #f59e0b;border-radius:6px;padding:10px;font-size:.95rem;font-weight:bold;color:#854d0e;text-align:center;margin-bottom:10px">${formatGlassSpec(order.glassSpec)}</div><div style="border:1px solid #1e3a8a;border-radius:6px;background:#f8fafc;overflow:hidden"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.9rem"><tr style="background:#1e3a8a;color:#fff"><th style="padding:6px">الرقم</th><th style="padding:6px">القياسات</th><th style="padding:6px">العدد</th></tr>${pH}</table></div><div style="display:flex;gap:10px;margin-top:15px"><div style="flex:1;background:#eff6ff;border:1px solid #bfdbfe;padding:10px;border-radius:8px;text-align:center"><div style="color:#1e3a8a;font-size:.9rem;font-weight:bold;margin-bottom:5px">عدد القطع</div><div style="color:#dc2626;font-size:1.3rem;font-weight:bold">${tQ}</div></div><div style="flex:1;background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:8px;text-align:center"><div style="color:#047857;font-size:.9rem;font-weight:bold;margin-bottom:5px">الأمتار المربعة</div><div style="color:#dc2626;font-size:1.3rem;font-weight:bold;direction:ltr">${tA.toFixed(2)} m2</div></div></div>`});
 });
 
-// 4) الإتيكيت
+// 5) الإتيكيت
 let llH=savedLogo?`<img src="${savedLogo}" alt="${companyName}" style="max-height:48px;max-width:95%;object-fit:contain">`:`<span style="font-weight:bold;font-size:17px">${companyName}</span>`;
 let thLabel=getDisplayThickness(order);
 let totOQ=order.pieces.reduce((s,p)=>s+p.qty,0),labH=`<div style="text-align:center;color:#1e3a8a;margin-bottom:15px;width:100%"><h2 style="margin:0">نموذج الإتيكيت</h2><p style="margin:5px 0 0;color:#ef4444;font-weight:bold">(اسحب لرؤية باقي الملصقات)</p></div><div style="display:flex;flex-direction:column;gap:15px;align-items:center;padding-bottom:30px;width:100%">`;
@@ -1034,10 +1052,10 @@ labelQRs.push({id:qrId,token:qrValue,size:64});
 labH+=`<div style="width:100%;max-width:335px;border:2px solid #1e3a8a;border-radius:8px;padding:10px;display:flex;flex-direction:column;background:#fff;box-shadow:0 4px 6px rgba(0,0,0,.2);margin:0 auto">
 <div style="display:flex;justify-content:center;align-items:center;border-bottom:2px solid #cbd5e1;padding-bottom:5px;margin-bottom:5px;min-height:50px">${llH}</div>
 <div style="display:flex;flex-direction:column;gap:4px">
-<div style="display:flex;justify-content:space-between;font-size:13.5px"><span>الزبون:</span><b style="color:#047857">${cName}</b></div>
-<div style="display:flex;justify-content:space-between;font-size:13.5px"><span>الطلب:</span><span class="badge-order-id" style="font-size:.95rem;padding:0 6px">${order.id}</span></div>
-<div style="display:flex;justify-content:space-between;font-size:13.5px"><span>السماكة:</span><b style="color:#1e3a8a;direction:ltr">${thLabel} mm</b></div>
-<div style="display:flex;justify-content:space-between;font-size:13.5px"><span>القطعة:</span><b style="color:#dc2626">${i+1} (نسخة ${q}/${p.qty})</b></div>
+<div style="display:flex;justify-content:space-between;gap:8px;font-size:13.5px"><span>الزبون:</span><b style="color:#047857">${cName}</b></div>
+<div style="display:flex;justify-content:space-between;gap:8px;font-size:13.5px"><span>الطلب:</span><span class="badge-order-id" style="font-size:.95rem;padding:0 6px">${order.id}</span></div>
+<div style="display:flex;justify-content:space-between;gap:8px;font-size:13.5px"><span>السماكة:</span><b style="color:#1e3a8a;direction:ltr">${thLabel} mm</b></div>
+<div style="display:flex;justify-content:space-between;gap:8px;font-size:13.5px"><span>القطعة:</span><b style="color:#dc2626">${i+1} (نسخة ${q}/${p.qty})</b></div>
 </div>
 <div class="label-stages-box">المراحل: ${stagesTxt}</div>
 <div style="text-align:center;font-size:24px;font-weight:bold;direction:ltr;margin-top:8px;background:#e0f2fe;color:#1e3a8a;border:1px solid #bfdbfe;border-radius:4px;padding:6px">${p.len} × ${p.wid}</div>
@@ -1089,15 +1107,23 @@ pH+=`<div class="a4-page"><div class="invoice-header"><div class="invoice-logo-c
 order.pieces.forEach((p,idx)=>{cTQ+=p.qty;cTA+=getPieceArea(p);pH+=`<tr><td style="font-weight:bold">${idx+1}</td><td style="direction:ltr;font-weight:bold">${p.len}</td><td style="direction:ltr;font-weight:bold">${p.wid}</td><td style="color:red;font-weight:bold;font-size:1.25rem">${p.qty}</td></tr>`});
 pH+=`</tbody></table><div style="display:flex;gap:15px;margin-top:20px"><div style="flex:1;border:2px solid #1e3a8a;padding:10px;border-radius:8px;text-align:center;background:#eff6ff!important">عدد القطع: <b style="color:red">${cTQ}</b></div><div style="flex:1;border:2px solid #059669;padding:10px;border-radius:8px;text-align:center;background:#f0fdf4!important">الأمتار المربعة: <b style="color:red;direction:ltr">${cTA.toFixed(2)} m2</b></div></div></div>`;
 
-// 2) طلب توصيل
+// 2) طلب تحميل (افتراضي للطلبات العادية)
+if(hasLoading(order)){
+let lTQ=0,lTA=0;
+pH+=`<div class="a4-page"><div class="invoice-header"><div class="invoice-logo-container">${ilH}</div><div class="invoice-company-info"><h1>${companyName}</h1></div></div><div class="invoice-title"><h2 style="background:#d97706!important;color:#fff!important;-webkit-print-color-adjust:exact">طلب تحميل</h2></div>${pB}${cB}${pIC}${pRB}${pSB}<div class="invoice-spec"><b>مواصفات الزجاج:</b> ${formatGlassSpec(order.glassSpec)}</div><table class="invoice-table"><thead><tr><th style="width:50px">الرقم</th><th>الطول (سم)</th><th>العرض (سم)</th><th style="width:80px">العدد</th><th style="width:80px">تحميل</th><th>ملاحظات</th></tr></thead><tbody>`;
+order.pieces.forEach((p,idx)=>{lTQ+=p.qty;lTA+=getPieceArea(p);pH+=`<tr><td style="font-weight:bold">${idx+1}</td><td style="direction:ltr;font-weight:bold">${p.len}</td><td style="direction:ltr;font-weight:bold">${p.wid}</td><td style="color:#dc2626;font-weight:bold;font-size:1.25rem;background:#fef3c7!important">${p.qty}</td><td></td><td style="text-align:right">${p.notes||''}</td></tr>`});
+pH+=`</tbody></table><div style="display:flex;gap:15px;margin-top:20px"><div style="flex:1;border:2px solid #b45309;padding:10px;border-radius:8px;text-align:center;background:#fffbeb!important">عدد القطع: <b style="color:red">${lTQ}</b></div><div style="flex:1;border:2px solid #059669;padding:10px;border-radius:8px;text-align:center;background:#f0fdf4!important">الأمتار المربعة: <b style="color:red;direction:ltr">${lTA.toFixed(2)} m2</b></div></div><div style="display:flex;justify-content:space-between;margin-top:40px;font-weight:bold;font-size:1.2rem;text-align:center"><div style="flex:1">توقيع مسؤول التحميل<br><br>________________</div><div style="flex:1">توقيع السائق<br><br>________________</div><div style="flex:1">توقيع مسؤول الباب<br><br>________________</div></div></div>`;
+}
+
+// 3) طلب توصيل
 let tLQ=0,tLA=0;
 pH+=`<div class="a4-page"><div class="invoice-header"><div class="invoice-logo-container">${ilH}</div><div class="invoice-company-info"><h1>${companyName}</h1></div></div><div class="invoice-title"><h2 style="background:#1e3a8a!important;color:#fff!important;-webkit-print-color-adjust:exact">طلب توصيل</h2></div>${pB}${cB}${pIC}${pRB}${pSB}<div class="invoice-spec"><b>مواصفات الزجاج:</b> ${formatGlassSpec(order.glassSpec)}</div><table class="invoice-table"><thead><tr><th style="width:50px">الرقم</th><th>الطول (سم)</th><th>العرض (سم)</th><th style="width:80px">العدد</th><th style="width:80px">تدقيق</th><th>ملاحظات</th></tr></thead><tbody>`;
 order.pieces.forEach((p,idx)=>{tLQ+=p.qty;tLA+=getPieceArea(p);pH+=`<tr><td style="font-weight:bold">${idx+1}</td><td style="direction:ltr;font-weight:bold">${p.len}</td><td style="direction:ltr;font-weight:bold">${p.wid}</td><td style="color:red;font-weight:bold;font-size:1.25rem;background:#dbeafe!important">${p.qty}</td><td></td><td style="text-align:right">${p.notes||''}</td></tr>`});
 pH+=`</tbody></table><div style="display:flex;gap:15px;margin-top:20px"><div style="flex:1;border:2px solid #1e3a8a;padding:10px;border-radius:8px;text-align:center;background:#eff6ff!important">عدد القطع: <b style="color:red">${tLQ}</b></div><div style="flex:1;border:2px solid #059669;padding:10px;border-radius:8px;text-align:center;background:#f0fdf4!important">الأمتار المربعة: <b style="color:red;direction:ltr">${tLA.toFixed(2)} m2</b></div></div><div style="display:flex;justify-content:space-between;margin-top:40px;font-weight:bold;font-size:1.2rem;text-align:center"><div style="flex:1">توقيع مسؤول الباب والمستودع<br><br>________________</div><div style="flex:1">توقيع المستلم (السائق)<br><br>________________</div><div style="flex:1">توقيع الزبون<br><br>________________</div></div></div>`;
 
-// 3) صفحات مراحل الشغل
+// 4) صفحات مراحل الشغل
 activeStages.forEach(stage=>{
-if(stage==='توصيل')return;
+if(stage==='توصيل'||stage==='تحميل')return;
 let sp=[];order.pieces.forEach((p,idx)=>{let b=false;if(stage==='الإنتاج'||['قص','دبل فتراج','تربلكس','تركيب'].includes(stage))b=true;else if(stage==='فرن (دخول)'||stage==='فرن (خروج)'||stage==='فرن'){if(p.requiredStages.includes(stage)||p.requiredStages.includes('فرن')||(order.rawSpecs&&(order.rawSpecs.type1==='سيكوريت'||order.rawSpecs.type2==='سيكوريت')))b=true}else if(p.requiredStages.map(s=>(s==='رسم'||s==='رمل')?'رسم ورمل':s).includes(stage))b=true;if(b)sp.push({piece:p,originalIdx:idx})});
 if(!sp.length)return;let tQ=0,tA=0;
 let stageReg=(hasDeliveryOrInstall(order)&&order.rawSpecs&&order.rawSpecs.region)?`<div class="delivery-region-print">المنطقة: ${escapeAttr(order.rawSpecs.region)}</div>`:'';
@@ -1108,7 +1134,7 @@ sp.forEach(x=>{let p=x.piece;tQ+=p.qty;tA+=getPieceArea(p);let dl=parseFloat(p.l
 pH+=`</tbody></table><div style="display:flex;gap:15px;margin-top:20px"><div style="flex:1;border:2px solid #1e3a8a;padding:10px;border-radius:8px;text-align:center;background:#eff6ff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact"><span style="font-size:1.1rem;font-weight:bold;color:#1e3a8a">عدد القطع:</span> <span style="font-size:1.3rem;font-weight:bold;color:red">${tQ}</span></div><div style="flex:1;border:2px solid #059669;padding:10px;border-radius:8px;text-align:center;background:#f0fdf4!important;-webkit-print-color-adjust:exact;print-color-adjust:exact"><span style="font-size:1.1rem;font-weight:bold;color:#047857">الأمتار المربعة:</span> <span style="font-size:1.3rem;font-weight:bold;color:red;direction:ltr;display:inline-block">${tA.toFixed(2)} m2</span></div></div></div>`;
 });
 
-// 4) الإتيكيت
+// 5) الإتيكيت
 const thLabel=getDisplayThickness(order);
 const printLabelQRs=[];
 pH+=`<div class="labels-page"><h2 style="text-align:center;padding-top:10px;border-bottom:2px dashed #ccc;padding-bottom:10px;margin-bottom:20px">ملصقات القطع (الإتيكيت)</h2><div class="labels-container">`;
@@ -1120,10 +1146,10 @@ printLabelQRs.push({id:qId,token:qrValue,size:52});
 pH+=`<div style="width:7.8cm;min-height:5.6cm;border:2px solid #000;border-radius:8px;padding:7px;display:flex;flex-direction:column;justify-content:space-between;font-family:Arial,sans-serif;background:#fff;box-sizing:border-box;page-break-inside:avoid">
 <div style="display:flex;justify-content:center;align-items:center;border-bottom:2px solid #000;padding-bottom:3px;margin-bottom:3px;min-height:38px">${llH}</div>
 <div style="flex:1;display:flex;flex-direction:column;gap:2px;font-size:12.5px">
-<div style="display:flex;justify-content:space-between"><span>الزبون:</span><b>${cName}</b></div>
-<div style="display:flex;justify-content:space-between"><span>الطلب:</span><span class="badge-order-id" style="font-size:.88rem;padding:0 5px">${order.id}</span></div>
-<div style="display:flex;justify-content:space-between"><span>السماكة:</span><b style="direction:ltr">${thLabel} mm</b></div>
-<div style="display:flex;justify-content:space-between"><span>القطعة:</span><b style="color:#dc2626">${idx+1} (${q}/${p.qty})</b></div>
+<div style="display:flex;justify-content:space-between;gap:6px"><span>الزبون:</span><b>${cName}</b></div>
+<div style="display:flex;justify-content:space-between;gap:6px"><span>الطلب:</span><span class="badge-order-id" style="font-size:.88rem;padding:0 5px">${order.id}</span></div>
+<div style="display:flex;justify-content:space-between;gap:6px"><span>السماكة:</span><b style="direction:ltr">${thLabel} mm</b></div>
+<div style="display:flex;justify-content:space-between;gap:6px"><span>القطعة:</span><b style="color:#dc2626">${idx+1} (${q}/${p.qty})</b></div>
 </div>
 <div class="label-stages-box">المراحل: ${stagesTxt}</div>
 <div style="text-align:center;font-size:20px;font-weight:bold;direction:ltr;margin-top:4px;background:#f3f4f6!important;-webkit-print-color-adjust:exact;border-radius:4px;padding:2px;white-space:nowrap">${p.len} × ${p.wid}</div>
