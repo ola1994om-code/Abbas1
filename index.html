@@ -63,6 +63,10 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 .sand-options-box h6{margin:0 0 5px;color:#9a3412;font-size:.84rem;font-weight:bold}
 .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:1000;justify-content:center;align-items:center;padding:10px;box-sizing:border-box;overflow-y:auto}
 .modal-card{background:#fff;border-radius:10px;padding:13px;width:100%;max-width:760px;max-height:92vh;overflow-y:auto;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.comp-piece-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:7px 9px;margin-bottom:6px}
+.comp-piece-row label{display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;flex:1;min-width:170px}
+.comp-piece-row input[type="checkbox"]{width:auto;margin:0}
+.comp-piece-row input[type="number"]{width:76px;text-align:center;direction:ltr}
 #fixed-preview-modal{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:#cbd5e1;z-index:9999;flex-direction:column;overflow:hidden}
 .preview-top-bar{background:#1e3a8a;width:100%;flex-shrink:0;padding:8px;box-sizing:border-box;box-shadow:0 2px 5px rgba(0,0,0,.3);z-index:10}
 .print-actions-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:5px;flex-wrap:wrap}
@@ -141,12 +145,22 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 .layer-strip-sub{font-size:.66rem;font-weight:800;color:#065f46;margin-top:2px;line-height:1.1;word-break:break-word}
 .layer-plus-sep{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.95rem;color:#059669;flex-shrink:0}
 #standalone-customer-view{min-height:100vh;background:#f3f4f6;padding:12px;box-sizing:border-box}
-.standalone-card{max-width:620px;margin:0 auto;background:#fff;border-radius:10px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.standalone-card{max-width:680px;margin:0 auto;background:#fff;border-radius:10px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.standalone-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #e2e8f0}
+.standalone-print-btn{width:auto;margin:0;background:#059669;color:#fff;padding:7px 16px;border-radius:6px;font-size:.9rem;font-weight:900;cursor:pointer}
 @media print{
   @page{size:A4 portrait;margin:6mm}
-  body *{visibility:hidden}
-  #print-area,#print-area *{visibility:visible}
-  #print-area{display:block;position:absolute;left:0;top:0;width:100%;background:none;padding:0;margin:0}
+  body.standalone-print-mode *{visibility:hidden}
+  body.standalone-print-mode #standalone-customer-view,
+  body.standalone-print-mode #standalone-customer-view *{visibility:visible}
+  body.standalone-print-mode #standalone-customer-view{position:absolute;left:0;top:0;width:100%;padding:0;margin:0;background:#fff}
+  body.standalone-print-mode .standalone-card{max-width:100%;box-shadow:none;padding:4px}
+  body.standalone-print-mode .no-print{display:none!important}
+
+  body:not(.standalone-print-mode) *{visibility:hidden}
+  body:not(.standalone-print-mode) #print-area,
+  body:not(.standalone-print-mode) #print-area *{visibility:visible}
+  body:not(.standalone-print-mode) #print-area{display:block;position:absolute;left:0;top:0;width:100%;background:none;padding:0;margin:0}
   .a4-page,.labels-page{box-shadow:none!important;margin:0!important;padding:4px!important;width:100%!important;min-height:auto}
   body.print-sheets-only #print-area .labels-page,
   body.print-sheets-only #print-area .drawing-page{display:none!important}
@@ -389,6 +403,38 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 </div>
 </div>
 
+<div id="comp-modal" class="modal">
+<div class="modal-card" style="max-width:560px">
+<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #dc2626;padding-bottom:7px;margin-bottom:9px">
+<h3 style="margin:0;color:#b91c1c;font-size:1.02rem">إصدار طلب تعويض للطلب رقم <span id="comp-modal-order-id" class="badge-order-id" style="font-size:.9rem"></span></h3>
+<button onclick="closeCompModal()" style="width:auto;margin:0;background:#64748b;padding:4px 10px">إغلاق ✕</button>
+</div>
+<input type="hidden" id="comp-source-order-id">
+<div class="flex-row">
+<div>
+<label style="color:#991b1b">سبب التعويض</label>
+<select id="comp-reason-select" style="border-color:#dc2626;font-weight:bold">
+<option value="كسر">كسر</option>
+<option value="غلط">غلط</option>
+<option value="جرح">جرح</option>
+</select>
+</div>
+<div>
+<label>تفاصيل إضافية (اختياري)</label>
+<input type="text" id="comp-details-input" placeholder="مثال: كسر بالزاوية، خطأ بالقياس...">
+</div>
+</div>
+<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:7px;padding:8px;margin-bottom:10px">
+<div style="font-weight:900;color:#991b1b;margin-bottom:6px;font-size:.86rem">اختر القطع والعدد المطلوب تعويضه:</div>
+<div id="comp-pieces-selector"></div>
+</div>
+<div style="display:flex;gap:8px">
+<button id="btn-submit-comp-order" onclick="submitDirectCompensationOrder()" style="background:#dc2626;padding:9px;font-size:.95rem;flex:2;margin:0">إصدار طلب التعويض الآن</button>
+<button onclick="closeCompModal()" style="background:#64748b;padding:9px;font-size:.95rem;flex:1;margin:0">إلغاء</button>
+</div>
+</div>
+</div>
+
 <div id="company-settings-modal" class="modal">
 <div class="modal-card" style="max-width:480px">
 <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0ea5e9;padding-bottom:7px;margin-bottom:9px">
@@ -610,6 +656,13 @@ const order=db.orders.find(o=>String(o.id)===String(activePreviewOrderId));
 if(!order)return;
 window.open(buildCustomerOrderQRValue(order),'_blank','noopener');
 }
+function printStandaloneCustomerOrder(){
+document.body.classList.add('standalone-print-mode');
+const cleanup=()=>document.body.classList.remove('standalone-print-mode');
+window.addEventListener('afterprint',cleanup,{once:true});
+window.print();
+setTimeout(cleanup,1500);
+}
 function renderQRCodeInto(el,text,size=54){
 if(!el||!window.QRCode)return;
 el.innerHTML='';
@@ -776,7 +829,8 @@ view.classList.remove('hidden');loadLocalCache();await syncAllDataFromServer();
 const order=db.orders.find(o=>String(o.id)===String(oid));
 if(!order){box.innerHTML=`<div style="text-align:center;padding:20px;color:#dc2626;font-weight:900">لم يتم العثور على الطلب رقم ${escapeHtml(oid)}</div>`;return}
 const customer=db.customers.find(c=>String(c.id)===String(order.cid))||{name:'غير محدد'};
-box.innerHTML=buildCustomerOrderPageHTML(order,customer);
+const toolbar=`<div class="standalone-toolbar no-print"><span style="font-weight:900;color:#1e3a8a">طلب زبون — رقم ${escapeHtml(order.id)}</span><button type="button" class="standalone-print-btn" onclick="printStandaloneCustomerOrder()">طباعة الطلب</button></div>`;
+box.innerHTML=toolbar+buildCustomerOrderPageHTML(order,customer);
 }
 async function initApp(){
 applyCompanyBranding();
@@ -986,6 +1040,119 @@ tempLaborPieces=[];renderLaborTempPieces();document.getElementById('labor-desc')
 currentOrdersSubTab='current';showSection('my-orders',document.getElementById('tab-my-orders'));switchOrdersSubTab('current');
 alert(`تم حفظ طلب الأجور رقم (${oid}) بنجاح ✓`);
 }finally{isSavingLaborOrder=false;btn.disabled=false;btn.innerText='حفظ طلب الأجور وإرساله للمعمل'}
+}
+
+function openCompModal(oid){
+const o=db.orders.find(x=>String(x.id)===String(oid));
+if(!o||!isOrderOwner(o))return alert('غير مسموح: يمكنك إصدار تعويض لطلباتك فقط.');
+const pieces=Array.isArray(o.pieces)?o.pieces:[];
+if(!pieces.length)return alert('لا توجد قطع في هذا الطلب للتعويض.');
+document.getElementById('comp-source-order-id').value=o.id;
+document.getElementById('comp-modal-order-id').innerText=o.id;
+document.getElementById('comp-reason-select').value='كسر';
+document.getElementById('comp-details-input').value='';
+document.getElementById('comp-pieces-selector').innerHTML=pieces.map((p,idx)=>{
+const maxQ=Math.max(1,parseInt(p.qty)||1);
+return `<div class="comp-piece-row">
+<label>
+<input type="checkbox" class="comp-piece-chk" data-idx="${idx}" ${idx===0?'checked':''}>
+<span><b>#${idx+1}</b> — <span style="direction:ltr">${escapeHtml(p.len)} × ${escapeHtml(p.wid)}</span> (متاح: <b>${maxQ}</b>)</span>
+</label>
+<div style="display:flex;align-items:center;gap:5px">
+<span style="font-size:.78rem;font-weight:bold">العدد:</span>
+<input type="number" class="comp-piece-qty" data-idx="${idx}" min="1" max="${maxQ}" value="${maxQ}">
+</div>
+</div>`;
+}).join('');
+document.getElementById('comp-modal').style.display='flex';
+}
+function closeCompModal(){document.getElementById('comp-modal').style.display='none'}
+
+async function submitDirectCompensationOrder(){
+if(isIssuingComp)return;
+const oid=document.getElementById('comp-source-order-id').value;
+const orig=db.orders.find(o=>String(o.id)===String(oid));
+if(!orig||!isOrderOwner(orig))return alert('غير مسموح.');
+const reason=document.getElementById('comp-reason-select').value||'كسر';
+const details=document.getElementById('comp-details-input').value.trim();
+const checks=Array.from(document.querySelectorAll('#comp-pieces-selector .comp-piece-chk:checked'));
+if(!checks.length)return alert('اختر قطعة واحدة على الأقل للتعويض!');
+
+const selectedPieces=[];
+checks.forEach(chk=>{
+const idx=parseInt(chk.dataset.idx,10);
+const origPiece=orig.pieces[idx];
+if(!origPiece)return;
+const qtyInp=document.querySelector(`#comp-pieces-selector .comp-piece-qty[data-idx="${idx}"]`);
+const maxQ=Math.max(1,parseInt(origPiece.qty)||1);
+const q=Math.min(maxQ,Math.max(1,parseInt(toEnDigits(qtyInp&&qtyInp.value))||1));
+const len=parseFloat(origPiece.len)||0,wid=parseFloat(origPiece.wid)||0;
+selectedPieces.push({
+id:(Date.now()+idx).toString(),
+servicesTxt:origPiece.servicesTxt||'',
+sandCoverage:origPiece.sandCoverage||'',
+sandSide:origPiece.sandSide||'',
+notes:details?`${origPiece.notes?origPiece.notes+' | ':''}تعويض بدل ${reason}: ${details}`:(origPiece.notes||`تعويض بدل ${reason}`),
+len,wid,qty:q,
+area:((len*wid)/10000)*q,
+perimeter:(((len+wid)*2)/100)*q,
+requiredStages:Array.isArray(origPiece.requiredStages)&&origPiece.requiredStages.length?[...origPiece.requiredStages]:['قص','تحميل','توصيل'],
+completedStages:[],stageDetails:{},stageProgress:{},isDone:false,isBroken:false
+});
+});
+if(!selectedPieces.length)return alert('تعذر تجهيز قطع التعويض.');
+
+const btn=document.getElementById('btn-submit-comp-order');
+isIssuingComp=true;btn.disabled=true;btn.innerText='جاري الإصدار...';
+try{
+const newOid=String(await getFreshNextOrderIdFromServer());
+const nRS=orig.rawSpecs?JSON.parse(JSON.stringify(orig.rawSpecs)):{};
+nRS.isCompensationOrder=true;
+nRS.compReason=reason;
+nRS.compDetails=details;
+nRS.parentOrderId=orig.id;
+nRS.isPaused=false;
+
+const compOrder={
+id:newOid,
+cid:orig.cid,
+date:getEnglishDate(),
+orderType:orig.orderType||'sales',
+glassSpec:orig.glassSpec,
+rawSpecs:nRS,
+targetDepartments:[],
+images:[...(orig.images||[])],
+pieces:selectedPieces,
+compensations:[],
+isArchived:false,
+isDelivered:false,
+isReady:false,
+creatorId:currentUser.id,
+creatorName:currentUser.name
+};
+
+if(!Array.isArray(orig.compensations))orig.compensations=[];
+orig.compensations.push({
+id:`comp_${Date.now()}`,
+reason,
+details,
+status:'تم إصدار طلب جديد',
+issuedOrderId:newOid,
+items:selectedPieces.map((p,i)=>({pieceIndex:i,visualIndex:i+1,len:p.len,wid:p.wid,qty:p.qty,notes:p.notes}))
+});
+
+const res=await saveOrdersToServer([orig,compOrder],15000);
+if(!res.ok)return alert('فشل إصدار طلب التعويض: '+res.message);
+db.orders.push(compOrder);
+try{localStorage.setItem('sys_orders',JSON.stringify(db.orders))}catch(e){}
+closeCompModal();
+currentOrdersSubTab='current';
+switchOrdersSubTab('current');
+refreshActiveViews();
+alert(`تم إصدار الطلب رقم (${newOid}) تعويض بدل ${reason} تابع للطلب رقم (${orig.id}) ✓`);
+}finally{
+isIssuingComp=false;btn.disabled=false;btn.innerText='إصدار طلب التعويض الآن';
+}
 }
 
 function openEditOrderModal(oid){
@@ -1279,7 +1446,7 @@ setTimeout(()=>renderAllPendingQRs(pendingPrintQRs),40);
 }
 
 function executePrint(mode='all'){
-document.body.classList.remove('print-sheets-only','print-labels-only','print-drawings-only');
+document.body.classList.remove('standalone-print-mode','print-sheets-only','print-labels-only','print-drawings-only');
 if(mode==='sheets')document.body.classList.add('print-sheets-only');
 else if(mode==='labels')document.body.classList.add('print-labels-only');
 else if(mode==='drawings')document.body.classList.add('print-drawings-only');
@@ -1360,9 +1527,10 @@ let sP=!isArch?(isP?`<span class="order-status-pill status-paused-pill">واقف
 let canMod=!isArch&&!isReadOnly&&canEditOrder(order);
 let editBtn=canMod?`<button onclick="openEditOrderModal('${order.id}')" style="background:#7c3aed;padding:6px;flex:1;margin:0">تعديل</button>`:'';
 let pBtn=canMod?(isP?`<button onclick="toggleOrderPaused('${order.id}')" style="background:#059669;padding:6px;flex:1;margin:0">تفعيل</button>`:`<button onclick="toggleOrderPaused('${order.id}')" style="background:#f59e0b;color:#1e293b;padding:6px;flex:1;margin:0">إيقاف</button>`):'';
+let compBtn=canMod?`<button onclick="openCompModal('${order.id}')" style="background:#dc2626;padding:6px;flex:1;margin:0">تعويض</button>`:'';
 let aBtn=(order.images&&order.images.length)?`<button onclick="openModal('${order.id}')" style="background:#475569;padding:6px;flex:1;margin:0">مخطط</button>`:'';
 let archBtn=(!isReadOnly&&isOrderOwner(order))?(!isArch?`<button onclick="markOrderDelivered('${order.id}')" style="background:#dc2626;padding:6px;width:100%;margin-top:6px">إنهاء (نقل للأرشيف)</button>`:`<button onclick="restoreOrderFromArchive('${order.id}')" style="background:#64748b;padding:6px;width:100%;margin-top:6px">استرجاع</button>`):'';
-return `<div style="background:${bg};border:1.5px solid rgba(0,0,0,.12);border-radius:8px;padding:9px;margin-bottom:9px">${getPausedBannerHTML(order)}${getCompensationBannerHTML(order)}<div class="order-top-meta"><div class="order-num-wrap"><span class="order-num-label">رقم</span><span class="order-num-pill">${escapeHtml(order.id)}</span>${sP}</div><div class="order-date-pill"><span class="order-date-text">${escapeHtml(order.date)}</span></div></div><div style="font-weight:bold;font-size:.96rem;margin-bottom:6px;background:rgba(255,255,255,.72);padding:5px 8px;border-radius:5px">الزبون: ${escapeHtml(cName)} <span style="float:left;font-size:.8rem;color:#475569">المنظم: ${escapeHtml(order.creatorName||'-')}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">${aBtn}${editBtn}${pBtn}<button onclick="openFixedPreview('${order.id}')" style="background:#0284c7;padding:6px;flex:1;margin:0">معاينة</button></div>${archBtn}</div>`;
+return `<div style="background:${bg};border:1.5px solid rgba(0,0,0,.12);border-radius:8px;padding:9px;margin-bottom:9px">${getPausedBannerHTML(order)}${getCompensationBannerHTML(order)}<div class="order-top-meta"><div class="order-num-wrap"><span class="order-num-label">رقم</span><span class="order-num-pill">${escapeHtml(order.id)}</span>${sP}</div><div class="order-date-pill"><span class="order-date-text">${escapeHtml(order.date)}</span></div></div><div style="font-weight:bold;font-size:.96rem;margin-bottom:6px;background:rgba(255,255,255,.72);padding:5px 8px;border-radius:5px">الزبون: ${escapeHtml(cName)} <span style="float:left;font-size:.8rem;color:#475569">المنظم: ${escapeHtml(order.creatorName||'-')}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">${aBtn}${editBtn}${pBtn}${compBtn}<button onclick="openFixedPreview('${order.id}')" style="background:#0284c7;padding:6px;flex:1;margin:0">معاينة</button></div>${archBtn}</div>`;
 }
 
 initApp();
