@@ -17,8 +17,12 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg
 .login-box h2{color:var(--primary);margin-top:0;font-size:1.25rem}
 .login-box input{margin-bottom:.7rem;font-size:.95rem}
 .login-box button:disabled{background:#94a3b8;cursor:not-allowed}
-header{background:var(--primary);color:#fff;padding:.6rem .85rem;display:flex;justify-content:space-between;align-items:center;font-size:1rem;font-weight:bold;position:relative;z-index:10;gap:8px;flex-wrap:wrap}
+header{background:var(--primary);color:#fff;padding:.6rem .85rem;display:flex;justify-content:space-between;align-items:center;font-size:1rem;font-weight:bold;position:sticky;top:0;z-index:50;gap:8px;flex-wrap:wrap;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .header-actions{display:flex;gap:6px;align-items:center;font-size:.8rem;font-weight:normal;flex-wrap:wrap}
+.btn-refresh{background:#10b981;color:#fff;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-weight:bold;width:auto;margin:0;font-size:.8rem;display:inline-flex;align-items:center;gap:4px}
+.btn-refresh:hover{background:#059669}
+.btn-refresh.spinning .refresh-icon{display:inline-block;animation:spin .7s linear infinite}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 .btn-settings{background:#0ea5e9;color:#fff;border:none;padding:4px 9px;border-radius:4px;cursor:pointer;font-weight:bold;width:auto;margin:0;font-size:.8rem}
 .btn-logout{background:#ef4444;color:#fff;border:none;padding:4px 11px;border-radius:4px;cursor:pointer;font-weight:bold;width:auto;margin:0;font-size:.8rem}
 .container{max-width:1200px;margin:.6rem auto;padding:0 .7rem}
@@ -255,6 +259,7 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 </div>
 <div class="header-actions">
 <span id="user-welcome"></span>
+<button id="btn-top-refresh" class="btn-refresh" onclick="refreshCurrentSection()" title="تحديث البيانات"><span class="refresh-icon">↻</span> تحديث</button>
 <button class="btn-settings" onclick="openCompanySettingsModal()">إعدادات الشركة</button>
 <button class="btn-logout" onclick="logout()">خروج</button>
 </div>
@@ -667,7 +672,7 @@ const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY
 const DEFAULT_LOGO_SRC='';
 const PRINT_ROWS_PER_A4=25;
 
-let currentOrdersSubTab='current',refreshIntervalId=null,isLoggingIn=false,isSavingOrder=false,isSavingLaborOrder=false,isIssuingComp=false,isSavingEditOrder=false;
+let currentOrdersSubTab='current',refreshIntervalId=null,isLoggingIn=false,isSavingOrder=false,isSavingLaborOrder=false,isIssuingComp=false,isSavingEditOrder=false,isRefreshingNow=false;
 let editingOrderPieces=[],editingOrderType='sales',pendingLogoDraft=null,activePreviewOrderId=null,cutPrintSide='all';
 const regionSaveTimers={};
 
@@ -1118,16 +1123,40 @@ function loadLocalCache(){
   try{const c=JSON.parse(localStorage.getItem('sys_customers')||'[]'),e=JSON.parse(localStorage.getItem('sys_employees')||'[]'),o=JSON.parse(localStorage.getItem('sys_orders')||'[]');if(Array.isArray(c)&&c.length)db.customers=c;if(Array.isArray(e)&&e.length)db.employees=e;if(Array.isArray(o)&&o.length)db.orders=o.map(sanitizeOrderForDB)}catch(e){}
 }
 async function fetchEmployeesFresh(ms=7000){
-  try{const r=await withTimeout(supabaseClient.from('employees').select('*'),ms);if(r&&!r.error&&Array.isArray(r.data)&&r.data.length){db.employees=r.data;try{localStorage.setItem('sys_employees',JSON.stringify(db.employees))}catch(e){}return true}}catch(e){}
+  try{const r=await withTimeout(supabaseClient.from('employees').select('*'),ms);if(r&&!r.error&&Array.isArray(r.data)){db.employees=r.data;try{localStorage.setItem('sys_employees',JSON.stringify(db.employees))}catch(e){}return true}}catch(e){}
   return false;
 }
 async function syncAllDataFromServer(){
   try{
     const[cR,eR,oR]=await Promise.all([supabaseClient.from('customers').select('*'),supabaseClient.from('employees').select('*'),supabaseClient.from('orders').select('*')]);
     if(cR&&!cR.error&&Array.isArray(cR.data)){db.customers=cR.data;try{localStorage.setItem('sys_customers',JSON.stringify(db.customers))}catch(e){}}
-    if(eR&&!eR.error&&Array.isArray(eR.data)&&eR.data.length){db.employees=eR.data;try{localStorage.setItem('sys_employees',JSON.stringify(db.employees))}catch(e){}}
+    if(eR&&!eR.error&&Array.isArray(eR.data)){db.employees=eR.data;try{localStorage.setItem('sys_employees',JSON.stringify(db.employees))}catch(e){}}
     if(oR&&!oR.error&&Array.isArray(oR.data)){db.orders=oR.data.map(sanitizeOrderForDB);try{localStorage.setItem('sys_orders',JSON.stringify(db.orders))}catch(e){}}
   }catch(e){}
+}
+async function refreshCurrentSection(){
+  if(isRefreshingNow||!currentUser)return;
+  const btn=document.getElementById('btn-top-refresh');
+  isRefreshingNow=true;
+  if(btn){btn.disabled=true;btn.classList.add('spinning')}
+  try{
+    await syncAllDataFromServer();
+    updateDropdowns();
+    checkCompensations();
+    const activeSec=document.querySelector('.admin-section:not(.hidden)');
+    const secId=activeSec?activeSec.id:'my-orders';
+    if(secId==='orders'){
+      document.getElementById('order-date').value=todayDateStr;
+      document.getElementById('order-id').value=getNextOrderId();
+    }else if(secId==='labor-orders'){
+      document.getElementById('labor-order-id').value=getNextOrderId();
+    }else{
+      refreshActiveViews();
+    }
+  }finally{
+    isRefreshingNow=false;
+    if(btn){btn.disabled=false;btn.classList.remove('spinning')}
+  }
 }
 async function renderStandaloneCustomerOrder(oid){
   document.getElementById('login-screen').style.display='none';document.getElementById('main-app').classList.add('hidden');
@@ -1147,13 +1176,8 @@ async function initApp(){
   let su=null;try{su=sessionStorage.getItem('loggedInUser')}catch(e){}
   if(su){try{currentUser=JSON.parse(su);showMainApp()}catch(e){}}
   syncAllDataFromServer().then(()=>{
-    if(!db.employees.find(e=>normalizeLoginName(e.name)===normalizeLoginName('ابو حسام'))){
-      const a={id:'admin_1',name:'ابو حسام',role:'إدارة',pass:'1234'};db.employees.push(a);
-      try{localStorage.setItem('sys_employees',JSON.stringify(db.employees))}catch(e){}
-    }
     updateDropdowns();if(currentUser){checkCompensations();refreshActiveViews()}
   });
-  if(!db.employees.find(e=>normalizeLoginName(e.name)===normalizeLoginName('ابو حسام'))){db.employees.push({id:'admin_1',name:'ابو حسام',role:'إدارة',pass:'1234'})}
   updateDropdowns();document.getElementById('order-date').value=todayDateStr;
   if(currentUser){document.getElementById('order-id').value=getNextOrderId();document.getElementById('labor-order-id').value=getNextOrderId();checkCompensations();refreshActiveViews()}
 }
@@ -1171,13 +1195,12 @@ async function login(){
   try{
     await fetchEmployeesFresh(6000);
     if(!db.employees.length)loadLocalCache();
-    if(!db.employees.some(e=>normalizeLoginName(e.name)===normalizeLoginName('ابو حسام')))db.employees.push({id:'admin_1',name:'ابو حسام',role:'إدارة',pass:'1234'});
     const n=normalizeLoginName(rawName);
     let u=db.employees.find(e=>(normalizeLoginName(e.name)===n||String(e.username||'').toLowerCase()===rawName.toLowerCase())&&normalizePassword(e.pass)===rawPass);
     if(u){
       currentUser=u;try{sessionStorage.setItem('loggedInUser',JSON.stringify(u))}catch(e){}
       showMainApp();syncAllDataFromServer().then(()=>{updateDropdowns();checkCompensations();refreshActiveViews()});
-    }else alert('اسم المستخدم أو كلمة المرور غير صحيحة!');
+    }else alert('اسم المستخدم أو كلمة المرور غير صحيحة أو غير مسجل في شؤون العمال!');
   }catch(err){alert('خطأ أثناء تسجيل الدخول: '+(err&&err.message?err.message:err))}
   finally{isLoggingIn=false;btn.disabled=false;btn.innerText='تسجيل الدخول'}
 }
