@@ -9,9 +9,9 @@
 <style>
 :root{
   --primary:#1e3a8a;--secondary:#3b82f6;--bg:#f3f4f6;--text:#1f2937;--labor-color:#ca8a04;--comp-color:#dc2626;
-  --sticker-w:100mm;--sticker-h:60mm;--sticker-pad:1.5mm;
+  --sticker-w:100mm;--sticker-h:60mm;--sticker-pad:1mm;--sticker-print-scale:0.95;
 }
-body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg);color:var(--text);margin:0;font-size:13px;-webkit-font-smoothing:antialiased}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg);color:var(--text);margin:0;font-size:13px}
 #login-screen{display:flex;justify-content:center;align-items:center;height:100vh;background:var(--primary)}
 .login-box{background:#fff;padding:1.4rem;border-radius:8px;box-shadow:0 4px 6px rgba(0,0,0,.1);width:100%;max-width:380px;text-align:center}
 .login-box h2{color:var(--primary);margin-top:0;font-size:1.25rem}
@@ -84,6 +84,9 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 .btn-print-preview{background:#0284c7}
 .btn-open-cust{background:#0f766e}
 .btn-close-preview{background:#ef4444}
+.sticker-toolbar{display:flex;align-items:center;gap:6px;background:#fef3c7;border:1px solid #f59e0b;border-radius:5px;padding:4px 7px;margin-bottom:6px;flex-wrap:wrap;font-size:.76rem;color:#78350f;font-weight:900}
+.sticker-toolbar select,.sticker-toolbar input{width:auto!important;margin:0!important;padding:2px 6px!important;font-size:.76rem!important;border-radius:4px;background:#fff;color:#0f172a;font-weight:800}
+.sticker-toolbar input[type="number"]{width:58px!important;text-align:center;direction:ltr}
 .cut-side-bar{display:flex;align-items:center;gap:6px;background:#eff6ff;border:1px solid #93c5fd;border-radius:5px;padding:4px 7px;margin-bottom:6px;flex-wrap:wrap}
 .cut-side-bar span{font-size:.76rem;font-weight:900;color:#1e3a8a}
 .cut-side-btn{width:auto!important;margin:0!important;padding:3px 9px!important;font-size:.78rem!important;border-radius:4px;background:#cbd5e1;color:#0f172a}
@@ -92,10 +95,10 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 .top-bar-nav button{background:#3b82f6;color:#fff;border:none;padding:5px 8px;font-size:.86rem;border-radius:4px;font-weight:bold;cursor:pointer;flex:1;margin:0}
 .top-bar-nav button:disabled{background:#9ca3af;cursor:not-allowed}
 .top-bar-nav span{color:#fff;font-weight:bold;font-size:.86rem;text-align:center;flex:1.5;white-space:pre-line}
-.preview-body-container{flex:1;position:relative;overflow-y:auto;overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch;padding:12px 8px 28px;box-sizing:border-box}
-#preview-scale-wrapper{background:#fff;border-radius:8px;width:fit-content;min-width:min(540px,100%);padding:12px;box-shadow:0 10px 25px rgba(0,0,0,.35);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;position:relative;margin:0 auto;transform-origin:top center}
+.preview-body-container{flex:1;position:relative;overflow-y:auto;overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch;padding:10px 8px 24px;box-sizing:border-box}
+#preview-scale-wrapper{background:#fff;border-radius:8px;width:540px;padding:12px;box-shadow:0 10px 25px rgba(0,0,0,.35);box-sizing:border-box;display:flex;flex-direction:column;position:relative;margin:0 auto;max-width:calc(100% - 8px);transform-origin:top center}
 #print-area{display:none}
-.a4-page,.labels-page{background:#fff;width:21cm;min-height:29.7cm;margin:0 auto 14px;padding:.75cm .9cm;box-shadow:0 5px 15px rgba(0,0,0,.25);box-sizing:border-box;direction:rtl;font-family:'Segoe UI',Tahoma,Arial,sans-serif;position:relative;page-break-after:always}
+.a4-page,.labels-page{background:#fff;width:21cm;min-height:29.7cm;margin:0 auto 14px;padding:.75cm .9cm;box-shadow:0 5px 15px rgba(0,0,0,.25);box-sizing:border-box;direction:rtl;font-family:'Segoe UI',Tahoma,Arial,sans-serif;position:relative}
 .order-corner-header{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #1e3a8a;padding-bottom:6px;margin-bottom:7px}
 .order-corner-logo-box{width:92px;height:56px;border:1.5px dashed #94a3b8;border-radius:6px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
 .order-corner-logo-img{max-width:86px;max-height:50px;object-fit:contain;display:block}
@@ -119,227 +122,44 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 .labels-container{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .preview-stickers-grid{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%}
 
-/* تصميم الستكر المحسن: ورقة واحدة 100x60 مم + لوغو وباركود بالوسط + كتابة واضحة بدون تقطّش */
+/* تصميم الستكر: القيم في المنتصف، إزالة الكلمات الجانبية بجانب رقم الطلب، باركود واضح */
 .sticker-card{
   width:var(--sticker-w);
   height:var(--sticker-h);
-  border:1.8px solid #000;
-  border-radius:3px;
-  padding:1.6mm 2mm;
+  border:2px solid #000;
+  border-radius:4px;
+  padding:1.8mm 2.2mm;
   background:#fff;
   box-sizing:border-box;
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 27mm;
+  display:flex;
+  flex-direction:row;
   align-items:stretch;
   gap:2mm;
   direction:rtl;
   overflow:hidden;
-  break-inside:avoid;
-  page-break-inside:avoid;
   color:#000;
-  font-family:'Segoe UI',Tahoma,Arial,sans-serif;
 }
-.sticker-main-col{
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  gap:0.8mm;
-  overflow:hidden;
-}
-.sticker-top-strip{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:3px;
-  border-bottom:1.6px solid #000;
-  padding-bottom:0.9mm;
-  flex-wrap:nowrap;
-  overflow:hidden;
-}
-.sticker-order-wrap{
-  display:inline-flex;
-  align-items:center;
-  gap:3px;
-  min-width:0;
-  overflow:hidden;
-}
-.sticker-order-big{
-  font-size:12.5px;
-  font-weight:900;
-  color:#000;
-  line-height:1.15;
-  white-space:nowrap;
-}
-.sticker-spec-note,.sticker-labor-note{
-  display:inline-block;
-  padding:0.5px 4px;
-  border-radius:2px;
-  font-size:8.8px;
-  font-weight:900;
-  background:#fff;
-  color:#000;
-  border:1.1px solid #000;
-  line-height:1.15;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-.sticker-piece-big{
-  font-size:10.5px;
-  font-weight:900;
-  color:#000;
-  background:#fff;
-  border:1.1px solid #000;
-  border-radius:2px;
-  padding:0.5px 5px;
-  line-height:1.15;
-  white-space:nowrap;
-  flex-shrink:0;
-}
-.sticker-layer-pill{
-  display:inline-block;
-  padding:0.5px 4px;
-  border-radius:2px;
-  font-size:8.8px;
-  font-weight:900;
-  background:#000;
-  color:#fff;
-  white-space:nowrap;
-  flex-shrink:0;
-  -webkit-print-color-adjust:exact;
-  print-color-adjust:exact;
-}
-.sticker-rows{
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  gap:0.5mm;
-  flex:1;
-}
-.sticker-row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:6px;
-  border-bottom:1px dashed #777;
-  padding:0.45mm 0;
-  min-width:0;
-}
+.sticker-main-col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:1mm}
+.sticker-top-strip{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:2px solid #000;padding-bottom:1.2mm}
+.sticker-order-big{font-size:13.5px;font-weight:900;color:#000;line-height:1.1;white-space:nowrap}
+.sticker-labor-note{display:inline-block;padding:1px 5px;border-radius:3px;font-size:9.5px;font-weight:900;background:#fff;color:#000;border:1.2px solid #000;line-height:1.1;white-space:nowrap}
+.sticker-piece-big{font-size:11.5px;font-weight:900;color:#000;background:#fff;border:1.2px solid #000;border-radius:3px;padding:1px 6px;line-height:1.1;white-space:nowrap}
+.sticker-layer-pill{display:inline-block;padding:1px 5px;border-radius:3px;font-size:9.5px;font-weight:900;background:#000;color:#fff;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sticker-rows{display:flex;flex-direction:column;gap:0.5mm;flex:1;justify-content:space-evenly}
+.sticker-row{display:grid;grid-template-columns:56px 1fr;align-items:center;gap:6px;border-bottom:1px dashed #666;padding:0.35mm 0;min-width:0}
 .sticker-row:last-child{border-bottom:none}
-.sticker-row-lbl{
-  font-size:10px;
-  font-weight:900;
-  color:#000;
-  white-space:nowrap;
-  flex-shrink:0;
-  line-height:1.2;
-}
-.sticker-row-val{
-  font-size:11.5px;
-  font-weight:900;
-  color:#000;
-  text-align:center;
-  flex:1;
-  line-height:1.2;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-.sticker-stages-box{
-  background:#fff;
-  border:1.4px solid #000;
-  color:#000;
-  border-radius:2px;
-  padding:0.8mm 3px;
-  font-size:9.8px;
-  font-weight:900;
-  text-align:center;
-  line-height:1.2;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-
-/* عمود الوسط/اليسار: اللوغو + التاريخ + الباركود QR متمركزة بالكامل */
-.sticker-side-col{
-  width:27mm;
-  border-right:1.6px solid #000;
-  padding-right:1.6mm;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:1mm;
-  box-sizing:border-box;
-  overflow:hidden;
-}
-.sticker-logo-box{
-  width:100%;
-  height:8.5mm;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  border-bottom:1px solid #000;
-  padding-bottom:0.6mm;
-  box-sizing:border-box;
-}
-.sticker-logo-img{
-  max-height:7.6mm;
-  max-width:24mm;
-  object-fit:contain;
-  display:block;
-  margin:0 auto;
-}
-.sticker-logo-placeholder{
-  font-size:9px;
-  font-weight:900;
-  color:#000;
-  text-align:center;
-  line-height:1.15;
-}
-.sticker-qr-date{
-  font-size:8.6px;
-  font-weight:900;
-  color:#000;
-  background:#fff;
-  border:1px solid #000;
-  border-radius:2px;
-  padding:0.4mm 2px;
-  direction:ltr;
-  line-height:1.15;
-  text-align:center;
-  width:100%;
-  box-sizing:border-box;
-}
-.sticker-qr-box{
-  background:#fff;
-  padding:0.6mm;
-  border:1.2px solid #000;
-  border-radius:2px;
-  line-height:0;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  margin:0 auto;
-}
+.sticker-row-lbl{font-size:10.5px;font-weight:900;color:#000;white-space:nowrap;text-align:right}
+.sticker-row-val{font-size:12px;font-weight:900;color:#000;text-align:center;overflow-wrap:anywhere}
+.sticker-stages-box{background:#fff;border:1.5px solid #000;color:#000;border-radius:3px;padding:1mm 4px;font-size:10px;font-weight:900;text-align:center;line-height:1.15;overflow-wrap:anywhere}
+.sticker-side-col{width:23mm;flex-shrink:0;border-right:2px solid #000;padding-right:1.8mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:0.7mm;box-sizing:border-box}
+.sticker-logo-box{width:100%;height:7mm;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #000;padding-bottom:0.4mm}
+.sticker-logo-img{max-height:6.5mm;max-width:100%;object-fit:contain;display:block}
+.sticker-logo-placeholder{font-size:9px;font-weight:900;color:#000;text-align:center;line-height:1.1}
+.sticker-qr-date{font-size:8.6px;font-weight:900;color:#000;background:#fff;border:1px solid #000;border-radius:2px;padding:0.25mm 2px;direction:ltr;line-height:1.1;text-align:center;width:100%;box-sizing:border-box}
+.sticker-qr-box{background:#fff;padding:0.5mm;border:1.2px solid #000;border-radius:2px;line-height:0;display:flex;align-items:center;justify-content:center;width:19.5mm;height:19.5mm;box-sizing:border-box}
 .sticker-qr-box canvas{display:none!important}
-.sticker-qr-box img{
-  display:block!important;
-  width:19.5mm!important;
-  height:19.5mm!important;
-  max-width:none!important;
-  image-rendering:pixelated;
-}
-.sticker-qr-caption{
-  font-size:8.5px;
-  font-weight:900;
-  color:#000;
-  direction:ltr;
-  line-height:1.1;
-  text-align:center;
-  width:100%;
-}
+.sticker-qr-box img{display:block!important;width:18mm!important;height:18mm!important;max-width:none!important;image-rendering:pixelated}
+.sticker-qr-caption{font-size:8.5px;font-weight:900;color:#000;direction:ltr;line-height:1.05;text-align:center;width:100%}
 
 .comp-card{background:#fffbeb;border:2px solid #f59e0b;padding:11px;border-radius:8px;margin-bottom:11px}
 .comp-card.compensated-mine{background:#fef2f2;border-color:#dc2626}
@@ -383,19 +203,18 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 .standalone-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #e2e8f0}
 .standalone-print-btn{width:auto;margin:0;background:#059669;color:#fff;padding:7px 16px;border-radius:6px;font-size:.9rem;font-weight:900;cursor:pointer}
 
-/* إصلاح جذري لطباعة الستكر على ورقة واحدة فقط بدون قص أو تمدد */
 @media print{
-  html,body{margin:0!important;padding:0!important;background:#fff!important;height:auto!important;width:auto!important}
+  html,body{margin:0!important;padding:0!important;background:#fff!important;height:auto!important;overflow:visible!important}
   body.standalone-print-mode > *:not(#standalone-customer-view){display:none!important}
   body.standalone-print-mode #standalone-customer-view{display:block!important;position:static!important;width:100%!important;padding:0!important;margin:0!important}
   body.standalone-print-mode .standalone-card{max-width:100%!important;box-shadow:none!important;padding:4px!important}
   body.standalone-print-mode .no-print{display:none!important}
 
   body:not(.standalone-print-mode) > *:not(#print-area){display:none!important}
-  body:not(.standalone-print-mode) #print-area{display:block!important;position:static!important;margin:0!important;padding:0!important;background:none!important}
+  body:not(.standalone-print-mode) #print-area{display:block!important;position:static!important;width:100%!important;margin:0!important;padding:0!important;background:none!important}
 
-  body:not(.print-labels-only) .a4-page{box-shadow:none!important;margin:0!important;padding:4mm!important;width:100%!important;min-height:auto!important;page-break-after:always!important}
-  body:not(.print-labels-only) .a4-page:last-child{page-break-after:auto!important}
+  body:not(.print-labels-only) .a4-page{box-shadow:none!important;margin:0!important;padding:4mm!important;width:100%!important;min-height:auto!important;page-break-after:always!important;break-after:page!important}
+  body:not(.print-labels-only) .a4-page:last-child{page-break-after:auto!important;break-after:auto!important}
 
   body.print-sheets-only #print-area .labels-page,
   body.print-sheets-only #print-area .drawing-page{display:none!important}
@@ -403,17 +222,11 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
   body.print-drawings-only #print-area .a4-page:not(.drawing-page),
   body.print-drawings-only #print-area .labels-page{display:none!important}
 
-  body.print-labels-only,
-  body.print-labels-only #print-area{
-    width:var(--sticker-w)!important;
-    height:var(--sticker-h)!important;
-    margin:0!important;
-    padding:0!important;
-    overflow:hidden!important;
-  }
+  body.print-labels-only{width:100%!important}
+  body.print-labels-only #print-area{width:100%!important}
   body.print-labels-only #print-area .labels-page{
     display:block!important;
-    width:var(--sticker-w)!important;
+    width:100%!important;
     min-height:0!important;
     height:auto!important;
     margin:0!important;
@@ -424,30 +237,30 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
   }
   body.print-labels-only #print-area .labels-container{
     display:block!important;
-    width:var(--sticker-w)!important;
+    width:100%!important;
     margin:0!important;
     padding:0!important;
     gap:0!important;
   }
-  body.print-labels-only #print-area .sticker-card{
-    width:var(--sticker-w)!important;
-    height:var(--sticker-h)!important;
-    max-width:var(--sticker-w)!important;
-    max-height:var(--sticker-h)!important;
-    border:1.4px solid #000!important;
-    border-radius:0!important;
+  body.print-labels-only #print-area .sticker-sheet-item{
+    display:block!important;
+    width:100%!important;
     margin:0!important;
-    padding:1.4mm 1.8mm!important;
-    box-sizing:border-box!important;
+    padding:0!important;
     overflow:hidden!important;
     page-break-inside:avoid!important;
     break-inside:avoid!important;
-    page-break-after:always!important;
-    break-after:page!important;
   }
-  body.print-labels-only #print-area .sticker-card:last-child{
-    page-break-after:auto!important;
-    break-after:auto!important;
+  body.print-labels-only #print-area .sticker-card{
+    width:calc(var(--sticker-w) * var(--sticker-print-scale))!important;
+    height:calc(var(--sticker-h) * var(--sticker-print-scale))!important;
+    max-width:100%!important;
+    border:1.5px solid #000!important;
+    border-radius:0!important;
+    margin:0 auto!important;
+    padding:1.2mm 1.6mm!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
   }
   .no-print{display:none!important}
 }
@@ -868,6 +681,30 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 <button onclick="openCustomerOrderTab()" class="btn-open-cust">صفحة الزبون</button>
 <button onclick="closeFixedPreview()" class="btn-close-preview">إغلاق ✕</button>
 </div>
+<div class="sticker-toolbar">
+<span>مقاس الستكر:</span>
+<select id="sticker-preset-select" onchange="applyStickerPresetChange()">
+<option value="100x60">100×60 ملم</option>
+<option value="105x62">105×62 ملم</option>
+<option value="90x50">90×50 ملم</option>
+<option value="80x50">80×50 ملم</option>
+<option value="70x40">70×40 ملم</option>
+<option value="custom">مخصص</option>
+</select>
+<input type="number" id="sticker-w-input" min="50" max="210" step="1" onchange="updateStickerCustomDims()" title="العرض ملم">
+<span>×</span>
+<input type="number" id="sticker-h-input" min="30" max="297" step="1" onchange="updateStickerCustomDims()" title="الارتفاع ملم">
+<span>مقياس الطباعة:</span>
+<select id="sticker-scale-select" onchange="updateStickerScaleChange()">
+<option value="1">100%</option>
+<option value="0.95" selected>95%</option>
+<option value="0.9">90%</option>
+<option value="0.85">85%</option>
+<option value="0.8">80%</option>
+<option value="0.75">75%</option>
+<option value="0.7">70%</option>
+</select>
+</div>
 <div id="cut-side-bar" class="cut-side-bar hidden">
 <span>طبقة القص (تُخفي الطبقة الأخرى):</span>
 <button type="button" id="cut-side-all" class="cut-side-btn active" onclick="setCutPrintSide('all')">الكل</button>
@@ -898,7 +735,7 @@ const regionSaveTimers={};
 let db={customers:[],employees:[],orders:[]},tempPieces=[],tempLaborPieces=[],tempImagesArr=[],todayDateStr=getEnglishDate(),currentUser=null,previewPagesArray=[],currentPreviewIndex=0;
 let savedLogo=localStorage.getItem('sys_logo')||DEFAULT_LOGO_SRC;
 let sysCompanyInfo=JSON.parse(localStorage.getItem('sys_company_info')||'null')||{name:'شركة عباس للزجاج',phone:'',address:''};
-let stickerConfig=JSON.parse(localStorage.getItem('sys_sticker_cfg')||'null')||{preset:'100x60',w:100,h:60,pad:1.5};
+let stickerConfig=JSON.parse(localStorage.getItem('sys_sticker_cfg')||'null')||{preset:'100x60',w:100,h:60,pad:1,scale:0.95};
 
 function toEnDigits(str){if(str===null||str===undefined)return '';return String(str).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳٤٥٦٧٨٩'.indexOf(d))}
 function escapeHtml(str){return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -914,25 +751,58 @@ function buildSummaryRowHTML(qty,area){
 }
 
 function ensureLandscapeStickerSize(w,h){
-  let width=Math.max(55,Math.min(210,parseFloat(w)||100));
-  let height=Math.max(35,Math.min(297,parseFloat(h)||60));
+  let width=Math.max(50,Math.min(210,parseFloat(w)||100));
+  let height=Math.max(30,Math.min(297,parseFloat(h)||60));
   if(height>width){const tmp=width;width=height;height=tmp;}
   return {w:width,h:height};
 }
 function applyStickerConfigUI(){
   const dims=ensureLandscapeStickerSize(stickerConfig.w,stickerConfig.h);
   const pad=Math.max(0,Math.min(10,parseFloat(stickerConfig.pad)||0));
-  stickerConfig={preset:stickerConfig.preset||'custom',w:dims.w,h:dims.h,pad};
+  const scale=Math.max(0.5,Math.min(1.2,parseFloat(stickerConfig.scale)||0.95));
+  stickerConfig={preset:stickerConfig.preset||'custom',w:dims.w,h:dims.h,pad,scale};
   document.documentElement.style.setProperty('--sticker-w',`${dims.w}mm`);
   document.documentElement.style.setProperty('--sticker-h',`${dims.h}mm`);
   document.documentElement.style.setProperty('--sticker-pad',`${pad}mm`);
+  document.documentElement.style.setProperty('--sticker-print-scale',String(scale));
+  const ps=document.getElementById('sticker-preset-select');
+  const wi=document.getElementById('sticker-w-input');
+  const hi=document.getElementById('sticker-h-input');
+  const ss=document.getElementById('sticker-scale-select');
+  if(ps)ps.value=['100x60','105x62','90x50','80x50','70x40'].includes(`${dims.w}x${dims.h}`)?`${dims.w}x${dims.h}`:'custom';
+  if(wi)wi.value=dims.w;
+  if(hi)hi.value=dims.h;
+  if(ss)ss.value=String(scale);
+}
+function saveStickerConfig(){
+  try{localStorage.setItem('sys_sticker_cfg',JSON.stringify(stickerConfig))}catch(e){}
+}
+function applyStickerPresetChange(){
+  const ps=document.getElementById('sticker-preset-select');
+  if(!ps||ps.value==='custom')return;
+  const[w,h]=ps.value.split('x').map(Number);
+  stickerConfig.preset=ps.value;stickerConfig.w=w;stickerConfig.h=h;
+  applyStickerConfigUI();saveStickerConfig();fitPreviewStickerScale();
+}
+function updateStickerCustomDims(){
+  const wi=document.getElementById('sticker-w-input'),hi=document.getElementById('sticker-h-input');
+  const dims=ensureLandscapeStickerSize(wi&&wi.value,hi&&hi.value);
+  stickerConfig.w=dims.w;stickerConfig.h=dims.h;stickerConfig.preset='custom';
+  applyStickerConfigUI();saveStickerConfig();fitPreviewStickerScale();
+}
+function updateStickerScaleChange(){
+  const ss=document.getElementById('sticker-scale-select');
+  if(!ss)return;
+  stickerConfig.scale=parseFloat(ss.value)||0.95;
+  applyStickerConfigUI();saveStickerConfig();
 }
 function setPrintPageStyle(mode){
   const st=document.getElementById('dynamic-sticker-page-style');
   if(!st)return;
   if(mode==='labels'){
     const dims=ensureLandscapeStickerSize(stickerConfig.w,stickerConfig.h);
-    st.textContent=`@page{size:${dims.w}mm ${dims.h}mm;margin:0}`;
+    const sc=stickerConfig.scale||0.95;
+    st.textContent=`@page{size:${(dims.w*sc).toFixed(1)}mm ${(dims.h*sc).toFixed(1)}mm;margin:0}`;
   }else{
     st.textContent=`@page{size:A4 portrait;margin:6mm}`;
   }
@@ -1100,20 +970,6 @@ function normalizeSandKind(cov){
   if(['رسمة','رمل كامل','خطوط'].includes(cov))return cov;
   return 'رمل كامل';
 }
-function getStickerSpecialNote(order,piece){
-  const tags=[],rs=(order&&order.rawSpecs)||{},st=rs.struct||'';
-  if(order&&order.orderType!=='labor'&&(st==='دبل فتراج'||st==='دبل'||st==='تربلكس'))tags.push('دبل');
-  else if(order&&order.orderType==='labor'&&((rs.gDouble)||(piece&&piece.requiredStages&&piece.requiredStages.includes('دبل فتراج'))))tags.push('دبل');
-
-  if(hasOrderSecurit(order,piece))tags.push('سيكوريت');
-
-  const sandSet=new Set();
-  if(rs.gSand){const k=normalizeSandKind(rs.gSandCoverage);if(k)sandSet.add(k)}
-  if(piece&&(piece.sandCoverage||piece.sandSide)){const k=normalizeSandKind(piece.sandCoverage);if(k)sandSet.add(k)}
-  if(!sandSet.size && order && order.orderType!=='labor' && typeof order.glassSpec==='string'){['رمل كامل','خطوط','رسمة'].forEach(k=>{if(order.glassSpec.includes(k))sandSet.add(k)})}
-  sandSet.forEach(k=>tags.push(k));
-  return [...new Set(tags)].join(' / ');
-}
 function getStickerLaborNote(order){
   if(!order||order.orderType!=='labor')return '';
   const rs=order.rawSpecs||{};
@@ -1125,16 +981,16 @@ function buildOrderStickerEntries(order){
   const laborNote=getStickerLaborNote(order);
   const orderDate=order.date||todayDateStr||'';
   pieces.forEach((p,pieceIdx)=>{
-    const qty=Math.max(1,parseInt(p.qty,10)||1),stagesTxt=getPieceStagesLabel(order,p),dimsText=`${p.len} × ${p.wid} سم`,specialNote=getStickerSpecialNote(order,p);
+    const qty=Math.max(1,parseInt(p.qty,10)||1),stagesTxt=getPieceStagesLabel(order,p),dimsText=`${p.len} × ${p.wid} سم`;
     for(let copyNum=1;copyNum<=qty;copyNum++){
       const copyLabel=qty>1?`${pieceIdx+1} (${copyNum}/${qty})`:`${pieceIdx+1}`;
       if(isDouble){
-        layers.forEach(ly=>entries.push({pieceIdx,copyNum,layerInfo:ly,pieceNumText:copyLabel,thicknessText:`${ly.thick} ملم`,dimsText,glassType:ly.type||'عادي',glassColor:ly.color||'شفاف',stagesTxt,specialNote,laborNote,orderDate,qrCaption:`#${order.id}-${pieceIdx+1}-${copyNum}-L${ly.index}`,qrToken:buildCustomerOrderQRValue(order,`p${pieceIdx+1}-c${copyNum}-l${ly.index}`)}));
+        layers.forEach(ly=>entries.push({pieceIdx,copyNum,layerInfo:ly,pieceNumText:copyLabel,thicknessText:`${ly.thick} ملم`,dimsText,glassType:ly.type||'عادي',glassColor:ly.color||'شفاف',stagesTxt,laborNote,orderDate,qrCaption:`#${order.id}-${pieceIdx+1}-${copyNum}-L${ly.index}`,qrToken:buildCustomerOrderQRValue(order,`p${pieceIdx+1}-c${copyNum}-l${ly.index}`)}));
       }else{
         const glassType=order.orderType==='labor'?'أجور':(rs.type1||'عادي');
         const glassColor=order.orderType==='labor'?(rs.desc||'أجور'):(rs.color1||'شفاف');
         const thText=getDisplayThickness(order);
-        entries.push({pieceIdx,copyNum,layerInfo:null,pieceNumText:copyLabel,thicknessText:`${thText} ملم`,dimsText,glassType,glassColor,stagesTxt,specialNote,laborNote,orderDate,qrCaption:`#${order.id}-${pieceIdx+1}-${copyNum}`,qrToken:buildCustomerOrderQRValue(order,`p${pieceIdx+1}-c${copyNum}`)});
+        entries.push({pieceIdx,copyNum,layerInfo:null,pieceNumText:copyLabel,thicknessText:`${thText} ملم`,dimsText,glassType,glassColor,stagesTxt,laborNote,orderDate,qrCaption:`#${order.id}-${pieceIdx+1}-${copyNum}`,qrToken:buildCustomerOrderQRValue(order,`p${pieceIdx+1}-c${copyNum}`)});
       }
     }
   });
@@ -1142,15 +998,14 @@ function buildOrderStickerEntries(order){
 }
 function stickerCardHTML(order,cName,entry,qrId,companyName){
   const logoHtml=savedLogo?`<img src="${savedLogo}" alt="${escapeAttr(companyName)}" class="sticker-logo-img">`:`<span class="sticker-logo-placeholder">${escapeHtml(companyName)}</span>`;
-  const layerBadge=entry.layerInfo?`<span class="sticker-layer-pill ${entry.layerInfo.index===2?'layer-2':''}">طبقة ${entry.layerInfo.index}/2</span>`:'';
+  const layerBadge=entry.layerInfo?`<span class="sticker-layer-pill">طبقة ${entry.layerInfo.index}/2</span>`:'';
   const laborBadge=entry.laborNote?`<span class="sticker-labor-note">${escapeHtml(entry.laborNote)}</span>`:'';
-  const noteBadge=entry.specialNote?`<span class="sticker-spec-note">${escapeHtml(entry.specialNote)}</span>`:'';
   const dateText=entry.orderDate||order.date||todayDateStr||'';
   return `<div class="sticker-card">
     <div class="sticker-main-col">
       <div class="sticker-top-strip">
-        <div class="sticker-order-wrap"><span class="sticker-order-big">رقم الطلب ${escapeHtml(order.id)}</span>${laborBadge}${noteBadge}</div>
-        <span class="sticker-piece-big">قطعة ${escapeHtml(entry.pieceNumText)}</span>${layerBadge}
+        <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap"><span class="sticker-order-big">رقم الطلب ${escapeHtml(order.id)}</span>${laborBadge}</div>
+        <div style="display:flex;align-items:center;gap:4px"><span class="sticker-piece-big">قطعة ${escapeHtml(entry.pieceNumText)}</span>${layerBadge}</div>
       </div>
       <div class="sticker-rows">
         <div class="sticker-row"><span class="sticker-row-lbl">الزبون</span><span class="sticker-row-val">${escapeHtml(cName)}</span></div>
@@ -1920,6 +1775,7 @@ function setCutPrintSide(side){
 }
 async function openFixedPreview(oid){
   activePreviewOrderId=oid;cutPrintSide='all';
+  applyStickerConfigUI();
   const order=db.orders.find(o=>String(o.id)===String(oid));if(!order||!isOrderOwner(order))return;
   const layers=getOrderLayers(order),bar=document.getElementById('cut-side-bar');
   if(layers.length===2){
@@ -1973,7 +1829,7 @@ function buildPreviewAndPrintForOrder(oid,keepIndex=false){
   });
 
   const stickerEntries=buildOrderStickerEntries(order);
-  let labH=`<div style="text-align:center;font-weight:900;color:#1e3a8a;margin-bottom:8px;font-size:.88rem">عدد الستيكرات الجاهزة للطباعة: ${stickerEntries.length}</div><div class="preview-stickers-grid">`;
+  let labH=`<div style="text-align:center;font-weight:900;color:#1e3a8a;margin-bottom:8px;font-size:.88rem">عدد الستكرات الجاهزة للطباعة: ${stickerEntries.length}</div><div class="preview-stickers-grid">`;
   const labelQRs=[];
   stickerEntries.forEach((entry,idx)=>{const qrId=`qr-prev-lbl-${order.id}-${idx}`;labelQRs.push({id:qrId,token:entry.qrToken,size:150});labH+=stickerCardHTML(order,cName,entry,qrId,companyName)});
   labH+=`</div>`;
@@ -2060,7 +1916,7 @@ function generateHiddenPrintContent(order,activeStages){
 
   const stickerEntries=buildOrderStickerEntries(order),printLabelQRs=[];
   pH+=`<div class="labels-page"><div class="labels-container">`;
-  stickerEntries.forEach((entry,idx)=>{const qId=`qr-print-lbl-${order.id}-${idx}`;printLabelQRs.push({id:qId,token:entry.qrToken,size:150});pH+=stickerCardHTML(order,cName,entry,qId,companyName)});
+  stickerEntries.forEach((entry,idx)=>{const qId=`qr-print-lbl-${order.id}-${idx}`;printLabelQRs.push({id:qId,token:entry.qrToken,size:150});pH+=`<div class="sticker-sheet-item">${stickerCardHTML(order,cName,entry,qId,companyName)}</div>`});
   pH+=`</div></div>`;
 
   if(order.images&&order.images.length){
