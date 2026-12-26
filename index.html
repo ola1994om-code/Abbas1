@@ -4,14 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>شركة عباس للزجاج - إدارة الطلبات والزبائن</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
 :root{
   --primary:#1e3a8a;--secondary:#3b82f6;--bg:#f3f4f6;--text:#1f2937;--labor-color:#ca8a04;--comp-color:#dc2626;
+  --font-naskh:'Noto Naskh Arabic','Amiri','Traditional Arabic','Arabic Typesetting',Tahoma,Arial,sans-serif;
   --sticker-w:100mm;--sticker-h:60mm;--sticker-pad:1mm;--sticker-print-scale:0.95;
 }
-body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg);color:var(--text);margin:0;font-size:13px}
+body{font-family:var(--font-naskh);background:var(--bg);color:var(--text);margin:0;font-size:13.5px}
 #login-screen{display:flex;justify-content:center;align-items:center;height:100vh;background:var(--primary)}
 .login-box{background:#fff;padding:1.4rem;border-radius:8px;box-shadow:0 4px 6px rgba(0,0,0,.1);width:100%;max-width:380px;text-align:center}
 .login-box h2{color:var(--primary);margin-top:0;font-size:1.25rem}
@@ -44,8 +48,8 @@ header{background:var(--primary);color:#fff;padding:.6rem .85rem;display:flex;ju
 .flex-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.55rem;align-items:flex-start}
 .flex-row>div{flex:1 1 100%}
 @media(min-width:768px){.flex-row>div{flex:1}}
-label{display:block;margin-bottom:.2rem;font-weight:bold;font-size:.78rem}
-input,select,textarea,button{width:100%;padding:.35rem .48rem;border:1px solid #d1d5db;border-radius:4px;box-sizing:border-box;font-family:inherit;font-size:.84rem}
+label{display:block;margin-bottom:.2rem;font-weight:bold;font-size:.8rem}
+input,select,textarea,button{width:100%;padding:.35rem .48rem;border:1px solid #d1d5db;border-radius:4px;box-sizing:border-box;font-family:var(--font-naskh);font-size:.86rem}
 button{background:var(--secondary);color:#fff;border:none;cursor:pointer;font-weight:bold;margin-top:.22rem;transition:.2s}
 button:hover{background:var(--primary)}
 button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
@@ -84,11 +88,11 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 .btn-print-preview{background:#0284c7}
 .btn-open-cust{background:#0f766e}
 .btn-close-preview{background:#ef4444}
-.sticker-toolbar{display:flex;align-items:center;gap:6px;background:#fef3c7;border:1px solid #f59e0b;border-radius:5px;padding:4px 7px;margin-bottom:6px;flex-wrap:wrap;font-size:.76rem;color:#78350f;font-weight:900}
-.sticker-toolbar select,.sticker-toolbar input{width:auto!important;margin:0!important;padding:2px 6px!important;font-size:.76rem!important;border-radius:4px;background:#fff;color:#0f172a;font-weight:800}
+.sticker-toolbar{display:flex;align-items:center;gap:6px;background:#fef3c7;border:1px solid #f59e0b;border-radius:5px;padding:4px 7px;margin-bottom:6px;flex-wrap:wrap;font-size:.78rem;color:#78350f;font-weight:900}
+.sticker-toolbar select,.sticker-toolbar input{width:auto!important;margin:0!important;padding:2px 6px!important;font-size:.78rem!important;border-radius:4px;background:#fff;color:#0f172a;font-weight:800}
 .sticker-toolbar input[type="number"]{width:58px!important;text-align:center;direction:ltr}
 .cut-side-bar{display:flex;align-items:center;gap:6px;background:#eff6ff;border:1px solid #93c5fd;border-radius:5px;padding:4px 7px;margin-bottom:6px;flex-wrap:wrap}
-.cut-side-bar span{font-size:.76rem;font-weight:900;color:#1e3a8a}
+.cut-side-bar span{font-size:.78rem;font-weight:900;color:#1e3a8a}
 .cut-side-btn{width:auto!important;margin:0!important;padding:3px 9px!important;font-size:.78rem!important;border-radius:4px;background:#cbd5e1;color:#0f172a}
 .cut-side-btn.active{background:#1e3a8a;color:#fff}
 .top-bar-nav{display:flex;justify-content:space-between;align-items:center;background:#1e40af;padding:5px 8px;border-radius:4px;gap:5px}
@@ -98,11 +102,11 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 .preview-body-container{flex:1;position:relative;overflow-y:auto;overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch;padding:10px 8px 24px;box-sizing:border-box}
 #preview-scale-wrapper{background:#fff;border-radius:8px;width:540px;padding:12px;box-shadow:0 10px 25px rgba(0,0,0,.35);box-sizing:border-box;display:flex;flex-direction:column;position:relative;margin:0 auto;max-width:calc(100% - 8px);transform-origin:top center}
 #print-area{display:none}
-.a4-page,.labels-page{background:#fff;width:21cm;min-height:29.7cm;margin:0 auto 14px;padding:.75cm .9cm;box-shadow:0 5px 15px rgba(0,0,0,.25);box-sizing:border-box;direction:rtl;font-family:'Segoe UI',Tahoma,Arial,sans-serif;position:relative}
+.a4-page,.labels-page{background:#fff;width:21cm;min-height:29.7cm;margin:0 auto 14px;padding:.75cm .9cm;box-shadow:0 5px 15px rgba(0,0,0,.25);box-sizing:border-box;direction:rtl;font-family:var(--font-naskh);position:relative}
 .order-corner-header{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #1e3a8a;padding-bottom:6px;margin-bottom:7px}
 .order-corner-logo-box{width:92px;height:56px;border:1.5px dashed #94a3b8;border-radius:6px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
 .order-corner-logo-img{max-width:86px;max-height:50px;object-fit:contain;display:block}
-.order-corner-logo-placeholder{font-size:.74rem;font-weight:800;color:#64748b;text-align:center;line-height:1.2}
+.order-corner-logo-placeholder{font-size:.76rem;font-weight:800;color:#64748b;text-align:center;line-height:1.2}
 .order-corner-title-wrap{flex:1;text-align:center}
 .order-corner-title-wrap h2{margin:0;color:#1e3a8a;font-size:1.15rem;font-weight:900}
 .order-corner-date{font-size:.8rem;color:#334155;direction:ltr;font-weight:800;margin-top:2px}
@@ -113,22 +117,22 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 .invoice-logo-img{max-height:56px;max-width:98px;object-fit:contain;display:block}
 .invoice-title{text-align:center;margin-bottom:7px}
 .invoice-title h2{background:#1e3a8a;color:#fff;display:inline-block;padding:3px 18px;border-radius:6px;margin:0;font-size:1.05rem;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.invoice-spec{background:#fefce8;border-right:4px solid #f59e0b;padding:5px 9px;margin-bottom:6px;font-size:.86rem;font-weight:bold;color:#854d0e;border-radius:4px}
-.invoice-table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.85rem;line-height:1.18}
+.invoice-spec{background:#fefce8;border-right:4px solid #f59e0b;padding:5px 9px;margin-bottom:6px;font-size:.88rem;font-weight:bold;color:#854d0e;border-radius:4px}
+.invoice-table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.88rem;line-height:1.25}
 .invoice-table th,.invoice-table td{border:1px solid #cbd5e1;padding:3px 4px;text-align:center}
 .invoice-table th{background:#1e3a8a!important;color:#fff!important;font-weight:bold;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .invoice-table tr:nth-child(even){background:#f1f5f9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.page-part-tag{display:inline-block;background:#e2e8f0;color:#1e3a8a;font-size:.78rem;font-weight:800;padding:2px 8px;border-radius:5px;margin-bottom:5px}
+.page-part-tag{display:inline-block;background:#e2e8f0;color:#1e3a8a;font-size:.8rem;font-weight:800;padding:2px 8px;border-radius:5px;margin-bottom:5px}
 .labels-container{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .preview-stickers-grid{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%}
 
-/* تصميم الستكر: القيم في المنتصف، إزالة الكلمات الجانبية بجانب رقم الطلب، باركود واضح */
+/* تصميم الستكر بخط نسخ واضح وتكبير القياس */
 .sticker-card{
   width:var(--sticker-w);
   height:var(--sticker-h);
   border:2px solid #000;
   border-radius:4px;
-  padding:1.8mm 2.2mm;
+  padding:1.6mm 2.2mm;
   background:#fff;
   box-sizing:border-box;
   display:flex;
@@ -138,28 +142,30 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
   direction:rtl;
   overflow:hidden;
   color:#000;
+  font-family:var(--font-naskh);
 }
-.sticker-main-col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:1mm}
-.sticker-top-strip{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:2px solid #000;padding-bottom:1.2mm}
-.sticker-order-big{font-size:13.5px;font-weight:900;color:#000;line-height:1.1;white-space:nowrap}
-.sticker-labor-note{display:inline-block;padding:1px 5px;border-radius:3px;font-size:9.5px;font-weight:900;background:#fff;color:#000;border:1.2px solid #000;line-height:1.1;white-space:nowrap}
-.sticker-piece-big{font-size:11.5px;font-weight:900;color:#000;background:#fff;border:1.2px solid #000;border-radius:3px;padding:1px 6px;line-height:1.1;white-space:nowrap}
-.sticker-layer-pill{display:inline-block;padding:1px 5px;border-radius:3px;font-size:9.5px;font-weight:900;background:#000;color:#fff;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sticker-rows{display:flex;flex-direction:column;gap:0.5mm;flex:1;justify-content:space-evenly}
-.sticker-row{display:grid;grid-template-columns:56px 1fr;align-items:center;gap:6px;border-bottom:1px dashed #666;padding:0.35mm 0;min-width:0}
+.sticker-main-col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:0.8mm}
+.sticker-top-strip{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:2px solid #000;padding-bottom:1.1mm}
+.sticker-order-big{font-size:13px;font-weight:700;color:#000;line-height:1.15;white-space:nowrap}
+.sticker-labor-note{display:inline-block;padding:1px 5px;border-radius:3px;font-size:9.5px;font-weight:700;background:#fff;color:#000;border:1.2px solid #000;line-height:1.15;white-space:nowrap}
+.sticker-piece-big{font-size:11.5px;font-weight:700;color:#000;background:#fff;border:1.2px solid #000;border-radius:3px;padding:0.5px 6px;line-height:1.15;white-space:nowrap}
+.sticker-layer-pill{display:inline-block;padding:1px 5px;border-radius:3px;font-size:9.5px;font-weight:700;background:#000;color:#fff;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sticker-rows{display:flex;flex-direction:column;gap:0.4mm;flex:1;justify-content:space-evenly}
+.sticker-row{display:grid;grid-template-columns:56px 1fr;align-items:center;gap:6px;border-bottom:1px dashed #666;padding:0.25mm 0;min-width:0}
 .sticker-row:last-child{border-bottom:none}
-.sticker-row-lbl{font-size:10.5px;font-weight:900;color:#000;white-space:nowrap;text-align:right}
-.sticker-row-val{font-size:12px;font-weight:900;color:#000;text-align:center;overflow-wrap:anywhere}
-.sticker-stages-box{background:#fff;border:1.5px solid #000;color:#000;border-radius:3px;padding:1mm 4px;font-size:10px;font-weight:900;text-align:center;line-height:1.15;overflow-wrap:anywhere}
-.sticker-side-col{width:23mm;flex-shrink:0;border-right:2px solid #000;padding-right:1.8mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:0.7mm;box-sizing:border-box}
+.sticker-row-lbl{font-size:10.5px;font-weight:700;color:#000;white-space:nowrap;text-align:right;line-height:1.2}
+.sticker-row-val{font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.25;overflow-wrap:anywhere}
+.sticker-row-dims .sticker-row-val{font-size:15.5px;font-weight:700;letter-spacing:0.2px;line-height:1.15}
+.sticker-stages-box{background:#fff;border:1.5px solid #000;color:#000;border-radius:3px;padding:0.9mm 4px;font-size:10.2px;font-weight:700;text-align:center;line-height:1.2;overflow-wrap:anywhere}
+.sticker-side-col{width:23mm;flex-shrink:0;border-right:2px solid #000;padding-right:1.8mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:0.6mm;box-sizing:border-box}
 .sticker-logo-box{width:100%;height:7mm;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #000;padding-bottom:0.4mm}
 .sticker-logo-img{max-height:6.5mm;max-width:100%;object-fit:contain;display:block}
-.sticker-logo-placeholder{font-size:9px;font-weight:900;color:#000;text-align:center;line-height:1.1}
-.sticker-qr-date{font-size:8.6px;font-weight:900;color:#000;background:#fff;border:1px solid #000;border-radius:2px;padding:0.25mm 2px;direction:ltr;line-height:1.1;text-align:center;width:100%;box-sizing:border-box}
+.sticker-logo-placeholder{font-size:9px;font-weight:700;color:#000;text-align:center;line-height:1.15}
+.sticker-qr-date{font-size:8.6px;font-weight:700;color:#000;background:#fff;border:1px solid #000;border-radius:2px;padding:0.25mm 2px;direction:ltr;line-height:1.1;text-align:center;width:100%;box-sizing:border-box}
 .sticker-qr-box{background:#fff;padding:0.5mm;border:1.2px solid #000;border-radius:2px;line-height:0;display:flex;align-items:center;justify-content:center;width:19.5mm;height:19.5mm;box-sizing:border-box}
 .sticker-qr-box canvas{display:none!important}
 .sticker-qr-box img{display:block!important;width:18mm!important;height:18mm!important;max-width:none!important;image-rendering:pixelated}
-.sticker-qr-caption{font-size:8.5px;font-weight:900;color:#000;direction:ltr;line-height:1.05;text-align:center;width:100%}
+.sticker-qr-caption{font-size:8.5px;font-weight:700;color:#000;direction:ltr;line-height:1.05;text-align:center;width:100%}
 
 .comp-card{background:#fffbeb;border:2px solid #f59e0b;padding:11px;border-radius:8px;margin-bottom:11px}
 .comp-card.compensated-mine{background:#fef2f2;border-color:#dc2626}
@@ -276,7 +282,7 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 <div id="login-screen">
 <div class="login-box">
 <h2>تسجيل الدخول للمنظومة</h2>
-<p id="login-company-subtitle" style="color:#4b5563;font-size:.84rem;margin-bottom:1rem">شركة عباس للزجاج — يرجى إدخال بيانات حسابك للمتابعة</p>
+<p id="login-company-subtitle" style="color:#4b5563;font-size:.86rem;margin-bottom:1rem">شركة عباس للزجاج — يرجى إدخال بيانات حسابك للمتابعة</p>
 <input type="text" id="login-name" placeholder="اسم المستخدم" autocomplete="username">
 <input type="password" id="login-pass" placeholder="كلمة المرور" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
 <button id="login-btn" onclick="login()" style="font-size:.98rem;padding:8px">تسجيل الدخول</button>
@@ -318,12 +324,12 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 </div>
 
 <div id="current-orders-panel">
-<input type="text" id="search-my-orders" placeholder="ابحث في طلباتك الحالية (رقم الطلب، اسم الزبون، أو التاريخ)..." onkeyup="renderMyOrdersTable()" style="margin-bottom:.7rem;border:1.5px solid #059669;font-size:.9rem">
+<input type="text" id="search-my-orders" placeholder="ابحث في طلباتك الحالية (رقم الطلب، اسم الزبون، أو التاريخ)..." onkeyup="renderMyOrdersTable()" style="margin-bottom:.7rem;border:1.5px solid #059669;font-size:.92rem">
 <div id="my-orders-container"></div>
 </div>
 
 <div id="archive-orders-panel" class="hidden">
-<input type="text" id="search-archive-orders" placeholder="ابحث في أرشيفك (رقم الطلب، اسم الزبون، أو التاريخ)..." onkeyup="renderArchiveOrdersTable()" style="margin-bottom:.7rem;border:1.5px solid #475569;font-size:.9rem;background:#f8fafc">
+<input type="text" id="search-archive-orders" placeholder="ابحث في أرشيفك (رقم الطلب، اسم الزبون، أو التاريخ)..." onkeyup="renderArchiveOrdersTable()" style="margin-bottom:.7rem;border:1.5px solid #475569;font-size:.92rem;background:#f8fafc">
 <div id="archive-orders-container"></div>
 </div>
 </div>
@@ -686,6 +692,8 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 <select id="sticker-preset-select" onchange="applyStickerPresetChange()">
 <option value="100x60">100×60 ملم</option>
 <option value="105x62">105×62 ملم</option>
+<option value="110x70">110×70 ملم</option>
+<option value="120x80">120×80 ملم</option>
 <option value="90x50">90×50 ملم</option>
 <option value="80x50">80×50 ملم</option>
 <option value="70x40">70×40 ملم</option>
@@ -727,6 +735,7 @@ const SUPABASE_ANON_KEY='sb_publishable_F0Yy4QFZM5y4YkHMtb8YKg_WnOkGJKA';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const DEFAULT_LOGO_SRC='';
 const PRINT_ROWS_PER_A4=25;
+const STICKER_PRESETS=['100x60','105x62','110x70','120x80','90x50','80x50','70x40'];
 
 let currentOrdersSubTab='current',refreshIntervalId=null,isLoggingIn=false,isSavingOrder=false,isSavingLaborOrder=false,isIssuingComp=false,isSavingEditOrder=false,isRefreshingNow=false;
 let editingOrderPieces=[],editingOrderType='sales',pendingLogoDraft=null,activePreviewOrderId=null,cutPrintSide='all';
@@ -769,7 +778,7 @@ function applyStickerConfigUI(){
   const wi=document.getElementById('sticker-w-input');
   const hi=document.getElementById('sticker-h-input');
   const ss=document.getElementById('sticker-scale-select');
-  if(ps)ps.value=['100x60','105x62','90x50','80x50','70x40'].includes(`${dims.w}x${dims.h}`)?`${dims.w}x${dims.h}`:'custom';
+  if(ps)ps.value=STICKER_PRESETS.includes(`${dims.w}x${dims.h}`)?`${dims.w}x${dims.h}`:'custom';
   if(wi)wi.value=dims.w;
   if(hi)hi.value=dims.h;
   if(ss)ss.value=String(scale);
@@ -1009,7 +1018,7 @@ function stickerCardHTML(order,cName,entry,qrId,companyName){
       </div>
       <div class="sticker-rows">
         <div class="sticker-row"><span class="sticker-row-lbl">الزبون</span><span class="sticker-row-val">${escapeHtml(cName)}</span></div>
-        <div class="sticker-row"><span class="sticker-row-lbl">القياس</span><span class="sticker-row-val" style="direction:ltr">${escapeHtml(entry.dimsText)}</span></div>
+        <div class="sticker-row sticker-row-dims"><span class="sticker-row-lbl">القياس</span><span class="sticker-row-val" style="direction:ltr">${escapeHtml(entry.dimsText)}</span></div>
         <div class="sticker-row"><span class="sticker-row-lbl">السماكة</span><span class="sticker-row-val" style="direction:ltr">${escapeHtml(entry.thicknessText)}</span></div>
         <div class="sticker-row"><span class="sticker-row-lbl">النوع</span><span class="sticker-row-val">${escapeHtml(entry.glassType)}</span></div>
         <div class="sticker-row"><span class="sticker-row-lbl">اللون</span><span class="sticker-row-val">${escapeHtml(entry.glassColor)}</span></div>
