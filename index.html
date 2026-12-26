@@ -9,7 +9,7 @@
 <style>
 :root{
   --primary:#1e3a8a;--secondary:#3b82f6;--bg:#f3f4f6;--text:#1f2937;--labor-color:#ca8a04;--comp-color:#dc2626;
-  --sticker-w:105mm;--sticker-pad:1.5mm;
+  --sticker-w:100mm;--sticker-h:60mm;--sticker-pad:1.5mm;
 }
 body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg);color:var(--text);margin:0;font-size:13px}
 #login-screen{display:flex;justify-content:center;align-items:center;height:100vh;background:var(--primary)}
@@ -119,47 +119,48 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 .labels-container{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .preview-stickers-grid{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%}
 
+/* تصميم الستكر المحسن للوضوح والطباعة الحرارية */
 .sticker-card{
   width:var(--sticker-w);
-  height:auto;
-  min-height:0;
-  border:1.8px solid #0f172a;
-  border-radius:6px;
-  padding:2.2mm 2.8mm;
+  height:var(--sticker-h);
+  border:2px solid #000;
+  border-radius:4px;
+  padding:2mm 2.5mm;
   background:#fff;
   box-sizing:border-box;
   display:flex;
   flex-direction:row;
   align-items:stretch;
-  gap:2.6mm;
+  gap:2mm;
   direction:rtl;
+  overflow:hidden;
   break-inside:avoid;
   page-break-inside:avoid;
+  color:#000;
 }
-.sticker-main-col{flex:1.5;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:1.2mm}
-.sticker-top-strip{display:flex;align-items:center;justify-content:space-between;gap:5px;border-bottom:1.5px solid #0f172a;padding-bottom:1mm;flex-wrap:wrap}
-.sticker-order-wrap{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
-.sticker-order-big{font-size:12.5px;font-weight:900;color:#dc2626;line-height:1.1}
-.sticker-spec-note{display:inline-block;padding:1px 6px;border-radius:4px;font-size:9.3px;font-weight:900;background:#fff7ed;color:#9a3412;border:1px solid #fdba74;line-height:1.15;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sticker-labor-note{display:inline-block;padding:1px 6px;border-radius:4px;font-size:9.2px;font-weight:900;background:#fef9c3;color:#854d0e;border:1px solid #eab308;line-height:1.15;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sticker-piece-big{font-size:10.5px;font-weight:900;color:#0f172a;background:#f1f5f9;border:1px solid #94a3b8;border-radius:4px;padding:1px 6px;line-height:1.15;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sticker-layer-pill{display:inline-block;padding:1px 6px;border-radius:3px;font-size:9.5px;font-weight:900;background:#0f4c81;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sticker-layer-pill.layer-2{background:#b45309}
-.sticker-rows{display:flex;flex-direction:column;gap:0.8mm}
-.sticker-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px dashed #cbd5e1;padding:0.5mm 0;min-width:0}
+.sticker-main-col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:1mm}
+.sticker-top-strip{display:flex;align-items:center;justify-content:space-between;gap:3px;border-bottom:1.8px solid #000;padding-bottom:1mm;flex-wrap:wrap}
+.sticker-order-wrap{display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap}
+.sticker-order-big{font-size:13.5px;font-weight:900;color:#000;line-height:1.1}
+.sticker-spec-note{display:inline-block;padding:1px 4px;border-radius:3px;font-size:9.5px;font-weight:900;background:#fff;color:#000;border:1.2px solid #000;line-height:1.1}
+.sticker-labor-note{display:inline-block;padding:1px 4px;border-radius:3px;font-size:9.5px;font-weight:900;background:#fff;color:#000;border:1.2px solid #000;line-height:1.1}
+.sticker-piece-big{font-size:11.5px;font-weight:900;color:#000;background:#fff;border:1.2px solid #000;border-radius:3px;padding:1px 5px;line-height:1.1}
+.sticker-layer-pill{display:inline-block;padding:1px 4px;border-radius:3px;font-size:9.5px;font-weight:900;background:#000;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sticker-rows{display:flex;flex-direction:column;gap:0.6mm}
+.sticker-row{display:flex;align-items:center;justify-content:space-between;gap:4px;border-bottom:1px dashed #666;padding:0.4mm 0;min-width:0}
 .sticker-row:last-child{border-bottom:none}
-.sticker-row-lbl{font-size:9.2px;font-weight:800;color:#475569;white-space:nowrap;flex-shrink:0}
-.sticker-row-val{font-size:10.8px;font-weight:900;color:#0f172a;text-align:left;overflow-wrap:anywhere}
-.sticker-stages-box{background:#fef3c7;border:1.2px solid #f59e0b;color:#78350f;border-radius:4px;padding:1.1mm 5px;font-size:9.4px;font-weight:900;text-align:center;line-height:1.18;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sticker-side-col{width:29mm;flex-shrink:0;border-right:1.5px solid #0f172a;padding-right:2.4mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1mm}
-.sticker-logo-box{width:100%;height:8.5mm;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #cbd5e1;padding-bottom:0.6mm}
-.sticker-logo-img{max-height:7.6mm;max-width:100%;object-fit:contain;display:block}
-.sticker-logo-placeholder{font-size:9.2px;font-weight:900;color:#1e3a8a;text-align:center;line-height:1.1}
-.sticker-qr-date{font-size:8.6px;font-weight:900;color:#1e3a8a;background:#eff6ff;border:1px solid #93c5fd;border-radius:3px;padding:0.4mm 4px;direction:ltr;line-height:1.1;text-align:center;width:100%;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sticker-qr-box{background:#fff;padding:0.7mm;border:1.2px solid #0f172a;border-radius:4px;line-height:0;display:inline-flex;align-items:center;justify-content:center}
+.sticker-row-lbl{font-size:10.5px;font-weight:900;color:#000;white-space:nowrap;flex-shrink:0}
+.sticker-row-val{font-size:12px;font-weight:900;color:#000;text-align:left;overflow-wrap:anywhere}
+.sticker-stages-box{background:#fff;border:1.5px solid #000;color:#000;border-radius:3px;padding:1mm 3px;font-size:10px;font-weight:900;text-align:center;line-height:1.15;overflow-wrap:anywhere}
+.sticker-side-col{width:25mm;flex-shrink:0;border-right:1.8px solid #000;padding-right:1.8mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:0.8mm;box-sizing:border-box}
+.sticker-logo-box{width:100%;height:7.5mm;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #000;padding-bottom:0.5mm}
+.sticker-logo-img{max-height:7mm;max-width:100%;object-fit:contain;display:block}
+.sticker-logo-placeholder{font-size:9.5px;font-weight:900;color:#000;text-align:center;line-height:1.1}
+.sticker-qr-date{font-size:9px;font-weight:900;color:#000;background:#fff;border:1px solid #000;border-radius:2px;padding:0.3mm 2px;direction:ltr;line-height:1.1;text-align:center;width:100%;box-sizing:border-box}
+.sticker-qr-box{background:#fff;padding:0.5mm;border:1.2px solid #000;border-radius:2px;line-height:0;display:inline-flex;align-items:center;justify-content:center}
 .sticker-qr-box canvas{display:none!important}
-.sticker-qr-box img{display:block!important;width:20.5mm!important;height:20.5mm!important;max-width:none!important;image-rendering:pixelated}
-.sticker-qr-caption{font-size:8.8px;font-weight:900;color:#0f172a;direction:ltr;line-height:1.05;text-align:center}
+.sticker-qr-box img{display:block!important;width:18.5mm!important;height:18.5mm!important;max-width:none!important;image-rendering:pixelated}
+.sticker-qr-caption{font-size:8.8px;font-weight:900;color:#000;direction:ltr;line-height:1.05;text-align:center}
 
 .comp-card{background:#fffbeb;border:2px solid #f59e0b;padding:11px;border-radius:8px;margin-bottom:11px}
 .comp-card.compensated-mine{background:#fef2f2;border-color:#dc2626}
@@ -203,33 +204,65 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 .standalone-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #e2e8f0}
 .standalone-print-btn{width:auto;margin:0;background:#059669;color:#fff;padding:7px 16px;border-radius:6px;font-size:.9rem;font-weight:900;cursor:pointer}
 
+/* إصلاح جذري لمشكلة الصفحات الفارغة واكتمال الستكر في الطباعة */
 @media print{
-  body.standalone-print-mode *{visibility:hidden}
-  body.standalone-print-mode #standalone-customer-view,
-  body.standalone-print-mode #standalone-customer-view *{visibility:visible}
-  body.standalone-print-mode #standalone-customer-view{position:absolute;left:0;top:0;width:100%;padding:0;margin:0;background:#fff}
-  body.standalone-print-mode .standalone-card{max-width:100%;box-shadow:none;padding:4px}
+  html,body{margin:0!important;padding:0!important;background:#fff!important;height:auto!important}
+  body.standalone-print-mode > *:not(#standalone-customer-view){display:none!important}
+  body.standalone-print-mode #standalone-customer-view{display:block!important;position:static!important;width:100%!important;padding:0!important;margin:0!important}
+  body.standalone-print-mode .standalone-card{max-width:100%!important;box-shadow:none!important;padding:4px!important}
   body.standalone-print-mode .no-print{display:none!important}
 
-  body:not(.standalone-print-mode) *{visibility:hidden}
-  body:not(.standalone-print-mode) #print-area,
-  body:not(.standalone-print-mode) #print-area *{visibility:visible}
-  body:not(.standalone-print-mode) #print-area{display:block;position:absolute;left:0;top:0;width:100%;background:none;padding:0;margin:0}
+  body:not(.standalone-print-mode) > *:not(#print-area){display:none!important}
+  body:not(.standalone-print-mode) #print-area{display:block!important;position:static!important;width:100%!important;margin:0!important;padding:0!important;background:none!important}
 
-  body:not(.print-labels-only) .a4-page{box-shadow:none!important;margin:0!important;padding:4px!important;width:100%!important;min-height:auto}
+  body:not(.print-labels-only) .a4-page{box-shadow:none!important;margin:0!important;padding:4mm!important;width:100%!important;min-height:auto!important;page-break-after:always!important}
+  body:not(.print-labels-only) .a4-page:last-child{page-break-after:auto!important}
+
   body.print-sheets-only #print-area .labels-page,
   body.print-sheets-only #print-area .drawing-page{display:none!important}
   body.print-labels-only #print-area .a4-page{display:none!important}
   body.print-drawings-only #print-area .a4-page:not(.drawing-page),
   body.print-drawings-only #print-area .labels-page{display:none!important}
 
-  body.print-labels-only{margin:0!important;padding:0!important;background:#fff!important;width:var(--sticker-w)!important}
+  body.print-labels-only{width:var(--sticker-w)!important}
   body.print-labels-only #print-area{width:var(--sticker-w)!important}
-  body.print-labels-only #print-area .labels-page{display:block!important;width:var(--sticker-w)!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;box-shadow:none!important;page-break-after:auto!important;break-after:auto!important}
-  body.print-labels-only #print-area .labels-page>h2{display:none!important}
-  body.print-labels-only #print-area .labels-container{display:block!important;width:var(--sticker-w)!important;margin:0!important;padding:0!important;gap:0!important}
-  body.print-labels-only #print-area .sticker-card{width:calc(var(--sticker-w) - (var(--sticker-pad) * 2))!important;min-height:0!important;height:auto!important;border:none!important;border-radius:0!important;margin:var(--sticker-pad)!important;padding:1mm!important;page-break-after:always!important;break-after:page!important;page-break-inside:avoid!important;break-inside:avoid!important}
-  body.print-labels-only #print-area .sticker-card:last-child{page-break-after:auto!important;break-after:auto!important}
+  body.print-labels-only #print-area .labels-page{
+    display:block!important;
+    width:var(--sticker-w)!important;
+    min-height:0!important;
+    height:auto!important;
+    margin:0!important;
+    padding:0!important;
+    box-shadow:none!important;
+    page-break-after:auto!important;
+    break-after:auto!important;
+  }
+  body.print-labels-only #print-area .labels-container{
+    display:block!important;
+    width:var(--sticker-w)!important;
+    margin:0!important;
+    padding:0!important;
+    gap:0!important;
+  }
+  body.print-labels-only #print-area .sticker-card{
+    width:var(--sticker-w)!important;
+    height:var(--sticker-h)!important;
+    max-width:100%!important;
+    border:1.5px solid #000!important;
+    border-radius:0!important;
+    margin:0!important;
+    padding:1.8mm 2.2mm!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+    page-break-after:always!important;
+    break-after:page!important;
+    page-break-inside:avoid!important;
+    break-inside:avoid!important;
+  }
+  body.print-labels-only #print-area .sticker-card:last-child{
+    page-break-after:auto!important;
+    break-after:auto!important;
+  }
   .no-print{display:none!important}
 }
 </style>
@@ -679,7 +712,7 @@ const regionSaveTimers={};
 let db={customers:[],employees:[],orders:[]},tempPieces=[],tempLaborPieces=[],tempImagesArr=[],todayDateStr=getEnglishDate(),currentUser=null,previewPagesArray=[],currentPreviewIndex=0;
 let savedLogo=localStorage.getItem('sys_logo')||DEFAULT_LOGO_SRC;
 let sysCompanyInfo=JSON.parse(localStorage.getItem('sys_company_info')||'null')||{name:'شركة عباس للزجاج',phone:'',address:''};
-let stickerConfig=JSON.parse(localStorage.getItem('sys_sticker_cfg')||'null')||{preset:'105x62',w:105,h:62,pad:1.5};
+let stickerConfig=JSON.parse(localStorage.getItem('sys_sticker_cfg')||'null')||{preset:'100x60',w:100,h:60,pad:1.5};
 
 function toEnDigits(str){if(str===null||str===undefined)return '';return String(str).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳٤٥٦٧٨٩'.indexOf(d))}
 function escapeHtml(str){return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -695,8 +728,8 @@ function buildSummaryRowHTML(qty,area){
 }
 
 function ensureLandscapeStickerSize(w,h){
-  let width=Math.max(55,Math.min(210,parseFloat(w)||105));
-  let height=Math.max(35,Math.min(297,parseFloat(h)||62));
+  let width=Math.max(55,Math.min(210,parseFloat(w)||100));
+  let height=Math.max(35,Math.min(297,parseFloat(h)||60));
   if(height>width){const tmp=width;width=height;height=tmp;}
   return {w:width,h:height};
 }
@@ -705,6 +738,7 @@ function applyStickerConfigUI(){
   const pad=Math.max(0,Math.min(10,parseFloat(stickerConfig.pad)||0));
   stickerConfig={preset:stickerConfig.preset||'custom',w:dims.w,h:dims.h,pad};
   document.documentElement.style.setProperty('--sticker-w',`${dims.w}mm`);
+  document.documentElement.style.setProperty('--sticker-h',`${dims.h}mm`);
   document.documentElement.style.setProperty('--sticker-pad',`${pad}mm`);
 }
 function setPrintPageStyle(mode){
@@ -712,7 +746,7 @@ function setPrintPageStyle(mode){
   if(!st)return;
   if(mode==='labels'){
     const dims=ensureLandscapeStickerSize(stickerConfig.w,stickerConfig.h);
-    st.textContent=`@page{size:${dims.w}mm auto;margin:0}`;
+    st.textContent=`@page{size:${dims.w}mm ${dims.h}mm;margin:0}`;
   }else{
     st.textContent=`@page{size:A4 portrait;margin:6mm}`;
   }
