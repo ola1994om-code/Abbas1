@@ -11,7 +11,7 @@
   --primary:#1e3a8a;--secondary:#3b82f6;--bg:#f3f4f6;--text:#1f2937;--labor-color:#ca8a04;--comp-color:#dc2626;
   --sticker-w:100mm;--sticker-h:60mm;--sticker-pad:1.5mm;
 }
-body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg);color:var(--text);margin:0;font-size:13px}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg);color:var(--text);margin:0;font-size:13px;-webkit-font-smoothing:antialiased}
 #login-screen{display:flex;justify-content:center;align-items:center;height:100vh;background:var(--primary)}
 .login-box{background:#fff;padding:1.4rem;border-radius:8px;box-shadow:0 4px 6px rgba(0,0,0,.1);width:100%;max-width:380px;text-align:center}
 .login-box h2{color:var(--primary);margin-top:0;font-size:1.25rem}
@@ -92,8 +92,8 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 .top-bar-nav button{background:#3b82f6;color:#fff;border:none;padding:5px 8px;font-size:.86rem;border-radius:4px;font-weight:bold;cursor:pointer;flex:1;margin:0}
 .top-bar-nav button:disabled{background:#9ca3af;cursor:not-allowed}
 .top-bar-nav span{color:#fff;font-weight:bold;font-size:.86rem;text-align:center;flex:1.5;white-space:pre-line}
-.preview-body-container{flex:1;position:relative;overflow-y:auto;overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch;padding:10px 8px 24px;box-sizing:border-box}
-#preview-scale-wrapper{background:#fff;border-radius:8px;width:540px;padding:12px;box-shadow:0 10px 25px rgba(0,0,0,.35);box-sizing:border-box;display:flex;flex-direction:column;position:relative;margin:0 auto;max-width:calc(100% - 8px);transform-origin:top center}
+.preview-body-container{flex:1;position:relative;overflow-y:auto;overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch;padding:12px 8px 28px;box-sizing:border-box}
+#preview-scale-wrapper{background:#fff;border-radius:8px;width:fit-content;min-width:min(540px,100%);padding:12px;box-shadow:0 10px 25px rgba(0,0,0,.35);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;position:relative;margin:0 auto;transform-origin:top center}
 #print-area{display:none}
 .a4-page,.labels-page{background:#fff;width:21cm;min-height:29.7cm;margin:0 auto 14px;padding:.75cm .9cm;box-shadow:0 5px 15px rgba(0,0,0,.25);box-sizing:border-box;direction:rtl;font-family:'Segoe UI',Tahoma,Arial,sans-serif;position:relative;page-break-after:always}
 .order-corner-header{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #1e3a8a;padding-bottom:6px;margin-bottom:7px}
@@ -119,17 +119,17 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 .labels-container{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .preview-stickers-grid{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%}
 
-/* تصميم الستكر المحسن للوضوح والطباعة الحرارية */
+/* تصميم الستكر المحسن: ورقة واحدة 100x60 مم + لوغو وباركود بالوسط + كتابة واضحة بدون تقطّش */
 .sticker-card{
   width:var(--sticker-w);
   height:var(--sticker-h);
-  border:2px solid #000;
-  border-radius:4px;
-  padding:2mm 2.5mm;
+  border:1.8px solid #000;
+  border-radius:3px;
+  padding:1.6mm 2mm;
   background:#fff;
   box-sizing:border-box;
-  display:flex;
-  flex-direction:row;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 27mm;
   align-items:stretch;
   gap:2mm;
   direction:rtl;
@@ -137,30 +137,209 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
   break-inside:avoid;
   page-break-inside:avoid;
   color:#000;
+  font-family:'Segoe UI',Tahoma,Arial,sans-serif;
 }
-.sticker-main-col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:1mm}
-.sticker-top-strip{display:flex;align-items:center;justify-content:space-between;gap:3px;border-bottom:1.8px solid #000;padding-bottom:1mm;flex-wrap:wrap}
-.sticker-order-wrap{display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap}
-.sticker-order-big{font-size:13.5px;font-weight:900;color:#000;line-height:1.1}
-.sticker-spec-note{display:inline-block;padding:1px 4px;border-radius:3px;font-size:9.5px;font-weight:900;background:#fff;color:#000;border:1.2px solid #000;line-height:1.1}
-.sticker-labor-note{display:inline-block;padding:1px 4px;border-radius:3px;font-size:9.5px;font-weight:900;background:#fff;color:#000;border:1.2px solid #000;line-height:1.1}
-.sticker-piece-big{font-size:11.5px;font-weight:900;color:#000;background:#fff;border:1.2px solid #000;border-radius:3px;padding:1px 5px;line-height:1.1}
-.sticker-layer-pill{display:inline-block;padding:1px 4px;border-radius:3px;font-size:9.5px;font-weight:900;background:#000;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sticker-rows{display:flex;flex-direction:column;gap:0.6mm}
-.sticker-row{display:flex;align-items:center;justify-content:space-between;gap:4px;border-bottom:1px dashed #666;padding:0.4mm 0;min-width:0}
+.sticker-main-col{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:0.8mm;
+  overflow:hidden;
+}
+.sticker-top-strip{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:3px;
+  border-bottom:1.6px solid #000;
+  padding-bottom:0.9mm;
+  flex-wrap:nowrap;
+  overflow:hidden;
+}
+.sticker-order-wrap{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  min-width:0;
+  overflow:hidden;
+}
+.sticker-order-big{
+  font-size:12.5px;
+  font-weight:900;
+  color:#000;
+  line-height:1.15;
+  white-space:nowrap;
+}
+.sticker-spec-note,.sticker-labor-note{
+  display:inline-block;
+  padding:0.5px 4px;
+  border-radius:2px;
+  font-size:8.8px;
+  font-weight:900;
+  background:#fff;
+  color:#000;
+  border:1.1px solid #000;
+  line-height:1.15;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.sticker-piece-big{
+  font-size:10.5px;
+  font-weight:900;
+  color:#000;
+  background:#fff;
+  border:1.1px solid #000;
+  border-radius:2px;
+  padding:0.5px 5px;
+  line-height:1.15;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.sticker-layer-pill{
+  display:inline-block;
+  padding:0.5px 4px;
+  border-radius:2px;
+  font-size:8.8px;
+  font-weight:900;
+  background:#000;
+  color:#fff;
+  white-space:nowrap;
+  flex-shrink:0;
+  -webkit-print-color-adjust:exact;
+  print-color-adjust:exact;
+}
+.sticker-rows{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:0.5mm;
+  flex:1;
+}
+.sticker-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  border-bottom:1px dashed #777;
+  padding:0.45mm 0;
+  min-width:0;
+}
 .sticker-row:last-child{border-bottom:none}
-.sticker-row-lbl{font-size:10.5px;font-weight:900;color:#000;white-space:nowrap;flex-shrink:0}
-.sticker-row-val{font-size:12px;font-weight:900;color:#000;text-align:left;overflow-wrap:anywhere}
-.sticker-stages-box{background:#fff;border:1.5px solid #000;color:#000;border-radius:3px;padding:1mm 3px;font-size:10px;font-weight:900;text-align:center;line-height:1.15;overflow-wrap:anywhere}
-.sticker-side-col{width:25mm;flex-shrink:0;border-right:1.8px solid #000;padding-right:1.8mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:0.8mm;box-sizing:border-box}
-.sticker-logo-box{width:100%;height:7.5mm;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #000;padding-bottom:0.5mm}
-.sticker-logo-img{max-height:7mm;max-width:100%;object-fit:contain;display:block}
-.sticker-logo-placeholder{font-size:9.5px;font-weight:900;color:#000;text-align:center;line-height:1.1}
-.sticker-qr-date{font-size:9px;font-weight:900;color:#000;background:#fff;border:1px solid #000;border-radius:2px;padding:0.3mm 2px;direction:ltr;line-height:1.1;text-align:center;width:100%;box-sizing:border-box}
-.sticker-qr-box{background:#fff;padding:0.5mm;border:1.2px solid #000;border-radius:2px;line-height:0;display:inline-flex;align-items:center;justify-content:center}
+.sticker-row-lbl{
+  font-size:10px;
+  font-weight:900;
+  color:#000;
+  white-space:nowrap;
+  flex-shrink:0;
+  line-height:1.2;
+}
+.sticker-row-val{
+  font-size:11.5px;
+  font-weight:900;
+  color:#000;
+  text-align:center;
+  flex:1;
+  line-height:1.2;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.sticker-stages-box{
+  background:#fff;
+  border:1.4px solid #000;
+  color:#000;
+  border-radius:2px;
+  padding:0.8mm 3px;
+  font-size:9.8px;
+  font-weight:900;
+  text-align:center;
+  line-height:1.2;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* عمود الوسط/اليسار: اللوغو + التاريخ + الباركود QR متمركزة بالكامل */
+.sticker-side-col{
+  width:27mm;
+  border-right:1.6px solid #000;
+  padding-right:1.6mm;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:1mm;
+  box-sizing:border-box;
+  overflow:hidden;
+}
+.sticker-logo-box{
+  width:100%;
+  height:8.5mm;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-bottom:1px solid #000;
+  padding-bottom:0.6mm;
+  box-sizing:border-box;
+}
+.sticker-logo-img{
+  max-height:7.6mm;
+  max-width:24mm;
+  object-fit:contain;
+  display:block;
+  margin:0 auto;
+}
+.sticker-logo-placeholder{
+  font-size:9px;
+  font-weight:900;
+  color:#000;
+  text-align:center;
+  line-height:1.15;
+}
+.sticker-qr-date{
+  font-size:8.6px;
+  font-weight:900;
+  color:#000;
+  background:#fff;
+  border:1px solid #000;
+  border-radius:2px;
+  padding:0.4mm 2px;
+  direction:ltr;
+  line-height:1.15;
+  text-align:center;
+  width:100%;
+  box-sizing:border-box;
+}
+.sticker-qr-box{
+  background:#fff;
+  padding:0.6mm;
+  border:1.2px solid #000;
+  border-radius:2px;
+  line-height:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:0 auto;
+}
 .sticker-qr-box canvas{display:none!important}
-.sticker-qr-box img{display:block!important;width:18.5mm!important;height:18.5mm!important;max-width:none!important;image-rendering:pixelated}
-.sticker-qr-caption{font-size:8.8px;font-weight:900;color:#000;direction:ltr;line-height:1.05;text-align:center}
+.sticker-qr-box img{
+  display:block!important;
+  width:19.5mm!important;
+  height:19.5mm!important;
+  max-width:none!important;
+  image-rendering:pixelated;
+}
+.sticker-qr-caption{
+  font-size:8.5px;
+  font-weight:900;
+  color:#000;
+  direction:ltr;
+  line-height:1.1;
+  text-align:center;
+  width:100%;
+}
 
 .comp-card{background:#fffbeb;border:2px solid #f59e0b;padding:11px;border-radius:8px;margin-bottom:11px}
 .comp-card.compensated-mine{background:#fef2f2;border-color:#dc2626}
@@ -204,16 +383,16 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 .standalone-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #e2e8f0}
 .standalone-print-btn{width:auto;margin:0;background:#059669;color:#fff;padding:7px 16px;border-radius:6px;font-size:.9rem;font-weight:900;cursor:pointer}
 
-/* إصلاح جذري لمشكلة الصفحات الفارغة واكتمال الستكر في الطباعة */
+/* إصلاح جذري لطباعة الستكر على ورقة واحدة فقط بدون قص أو تمدد */
 @media print{
-  html,body{margin:0!important;padding:0!important;background:#fff!important;height:auto!important}
+  html,body{margin:0!important;padding:0!important;background:#fff!important;height:auto!important;width:auto!important}
   body.standalone-print-mode > *:not(#standalone-customer-view){display:none!important}
   body.standalone-print-mode #standalone-customer-view{display:block!important;position:static!important;width:100%!important;padding:0!important;margin:0!important}
   body.standalone-print-mode .standalone-card{max-width:100%!important;box-shadow:none!important;padding:4px!important}
   body.standalone-print-mode .no-print{display:none!important}
 
   body:not(.standalone-print-mode) > *:not(#print-area){display:none!important}
-  body:not(.standalone-print-mode) #print-area{display:block!important;position:static!important;width:100%!important;margin:0!important;padding:0!important;background:none!important}
+  body:not(.standalone-print-mode) #print-area{display:block!important;position:static!important;margin:0!important;padding:0!important;background:none!important}
 
   body:not(.print-labels-only) .a4-page{box-shadow:none!important;margin:0!important;padding:4mm!important;width:100%!important;min-height:auto!important;page-break-after:always!important}
   body:not(.print-labels-only) .a4-page:last-child{page-break-after:auto!important}
@@ -224,8 +403,14 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
   body.print-drawings-only #print-area .a4-page:not(.drawing-page),
   body.print-drawings-only #print-area .labels-page{display:none!important}
 
-  body.print-labels-only{width:var(--sticker-w)!important}
-  body.print-labels-only #print-area{width:var(--sticker-w)!important}
+  body.print-labels-only,
+  body.print-labels-only #print-area{
+    width:var(--sticker-w)!important;
+    height:var(--sticker-h)!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+  }
   body.print-labels-only #print-area .labels-page{
     display:block!important;
     width:var(--sticker-w)!important;
@@ -247,17 +432,18 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
   body.print-labels-only #print-area .sticker-card{
     width:var(--sticker-w)!important;
     height:var(--sticker-h)!important;
-    max-width:100%!important;
-    border:1.5px solid #000!important;
+    max-width:var(--sticker-w)!important;
+    max-height:var(--sticker-h)!important;
+    border:1.4px solid #000!important;
     border-radius:0!important;
     margin:0!important;
-    padding:1.8mm 2.2mm!important;
+    padding:1.4mm 1.8mm!important;
     box-sizing:border-box!important;
     overflow:hidden!important;
-    page-break-after:always!important;
-    break-after:page!important;
     page-break-inside:avoid!important;
     break-inside:avoid!important;
+    page-break-after:always!important;
+    break-after:page!important;
   }
   body.print-labels-only #print-area .sticker-card:last-child{
     page-break-after:auto!important;
