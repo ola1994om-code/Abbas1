@@ -798,9 +798,9 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 <button type="button" id="sticker-side-2" class="sticker-side-btn" onclick="setStickerPrintSide('layer2')">الطبقة 2</button>
 </div>
 <div class="top-bar-nav">
-<button id="btn-next-page" onclick="nextPreviewPage()">التالي <</button>
+<button id="btn-next-page" onclick="nextPreviewPage()">التالي &lt;</button>
 <span id="preview-page-indicator">صفحة 1 من X</span>
-<button id="btn-prev-page" onclick="prevPreviewPage()">> السابق</button>
+<button id="btn-prev-page" onclick="prevPreviewPage()">&gt; السابق</button>
 </div>
 </div>
 <div class="preview-body-container" id="preview-body-container"><div id="preview-scale-wrapper"></div></div>
@@ -825,8 +825,8 @@ let sysCompanyInfo=JSON.parse(localStorage.getItem('sys_company_info')||'null')|
 let stickerConfig=JSON.parse(localStorage.getItem('sys_sticker_cfg')||'null')||{preset:'100x60',w:100,h:60,pad:1,scale:0.95};
 
 function toEnDigits(str){if(str===null||str===undefined)return '';return String(str).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}
-function escapeHtml(str){return String(str||'').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"')}
-function escapeAttr(str){return escapeHtml(str).replace(/'/g,''')}
+function escapeHtml(str){return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function escapeAttr(str){return escapeHtml(str).replace(/'/g,'&#39;')}
 function chunkArray(arr,size){const out=[];for(let i=0;i<arr.length;i+=size)out.push(arr.slice(i,i+size));return out}
 function isDoubleOrder(order){
   const st=(order&&order.rawSpecs&&order.rawSpecs.struct)||'';
@@ -836,7 +836,6 @@ function getPiecePerimeter(p){
   if(p&&typeof p.perimeter==='number'&&!isNaN(p.perimeter)&&p.perimeter>0)return p.perimeter;
   return (((parseFloat(p.len)||0)+(parseFloat(p.wid)||0))*2/100)*(parseInt(p.qty)||0);
 }
-/* متر جر يُحسب فقط لقسم دبل فتراج (forcePerimeter=true)، وباقي الأقسام متر مربع */
 function getPieceMeasure(p,order,forcePerimeter=false){
   if(forcePerimeter && order && isDoubleOrder(order)) return getPiecePerimeter(p);
   return getPieceArea(p);
@@ -1144,7 +1143,7 @@ async function saveOrdersToServer(arr,ms=15000){
 }
 async function saveCustomerToServer(obj,ms=12000){
   try{const{error}=await withTimeout(supabaseClient.from('customers').upsert([obj]),ms);if(error)return{ok:false,message:error.message||'خطأ في السيرفر'};return{ok:true}}
-  catch(e){return{ok:false,message:e.message||'تعذر الاتصال بالسفر'}}
+  catch(e){return{ok:false,message:e.message||'تعذر الاتصال بالسيرفر'}}
 }
 async function getFreshNextOrderIdFromServer(){
   let loc=getNextOrderId();
@@ -1313,9 +1312,18 @@ function formatGlassSpec(spec){if(!spec)return 'غير محدد';if(spec.startsW
 function loadLocalCache(){
   try{const c=JSON.parse(localStorage.getItem('sys_customers')||'[]'),e=JSON.parse(localStorage.getItem('sys_employees')||'[]'),o=JSON.parse(localStorage.getItem('sys_orders')||'[]');if(Array.isArray(c)&&c.length)db.customers=c;if(Array.isArray(e)&&e.length)db.employees=e;if(Array.isArray(o)&&o.length)db.orders=o.map(sanitizeOrderForDB)}catch(e){}
 }
-async function fetchEmployeesFresh(ms=7000){
-  try{const r=await withTimeout(supabaseClient.from('employees').select('*'),ms);if(r&&!r.error&&Array.isArray(r.data)){db.employees=r.data;try{localStorage.setItem('sys_employees',JSON.stringify(db.employees))}catch(e){}return true}}catch(e){}
-  return false;
+async function fetchEmployeesFresh(ms=8000){
+  try{
+    const r=await withTimeout(supabaseClient.from('employees').select('*'),ms);
+    if(r&&!r.error&&Array.isArray(r.data)){
+      db.employees=r.data;
+      try{localStorage.setItem('sys_employees',JSON.stringify(db.employees))}catch(e){}
+      return{ok:true,error:null,count:r.data.length};
+    }
+    return{ok:false,error:(r&&r.error&&r.error.message)||'تعذر قراءة جدول الموظفين من السيرفر',count:0};
+  }catch(e){
+    return{ok:false,error:(e&&e.message)||'تعذر الاتصال بالسيرفر',count:0};
+  }
 }
 async function syncAllDataFromServer(){
   try{
@@ -1388,14 +1396,26 @@ async function login(){
   if(!rawName||!rawPass){alert('يرجى إدخال اسم المستخدم وكلمة المرور!');return}
   const btn=document.getElementById('login-btn');isLoggingIn=true;btn.disabled=true;btn.innerText='جاري التحقق...';
   try{
-    await fetchEmployeesFresh(6000);
+    const fetchRes=await fetchEmployeesFresh(8000);
     if(!db.employees.length)loadLocalCache();
+    if(!db.employees.length){
+      const reason=fetchRes&&fetchRes.error?` (${fetchRes.error})`:' (جدول employees فارغ في Supabase)';
+      alert('لم يتم العثور على أي حسابات موظفين من السيرفر'+reason);
+      return;
+    }
     const n=normalizeLoginName(rawName);
-    let u=db.employees.find(e=>(normalizeLoginName(e.name)===n||String(e.username||'').toLowerCase()===rawName.toLowerCase())&&normalizePassword(e.pass)===rawPass);
+    let u=db.employees.find(e=>{
+      const empName=normalizeLoginName(e.name||'');
+      const empUser=normalizeLoginName(e.username||'');
+      const empPass=normalizePassword(e.pass!==undefined&&e.pass!==null?e.pass:(e.password!==undefined&&e.password!==null?e.password:e.pin));
+      return (empName===n||empUser===n)&&empPass===rawPass;
+    });
     if(u){
       currentUser=u;try{sessionStorage.setItem('loggedInUser',JSON.stringify(u))}catch(e){}
       showMainApp();syncAllDataFromServer().then(()=>{updateDropdowns();checkCompensations();refreshActiveViews()});
-    }else alert('اسم المستخدم أو كلمة المرور غير صحيحة أو غير مسجل في شؤون العمال!');
+    }else{
+      alert('اسم المستخدم أو كلمة المرور غير صحيحة أو غير مسجل في شؤون العمال!');
+    }
   }catch(err){alert('خطأ أثناء تسجيل الدخول: '+(err&&err.message?err.message:err))}
   finally{isLoggingIn=false;btn.disabled=false;btn.innerText='تسجيل الدخول'}
 }
@@ -2321,37 +2341,28 @@ function renderArchiveOrdersTable(){
   let si=document.getElementById('search-archive-orders'),st=si?si.value.toLowerCase().trim():'',ao=getVisibleUserOrders().filter(o=>o.isArchived);
   if(st)ao=ao.filter(o=>{let cn=(db.customers.find(c=>String(c.id)===String(o.cid))||{}).name||'';return o.id.toString().includes(st)||cn.toLowerCase().includes(st)||(o.date&&o.date.includes(st))});
   let cont=document.getElementById('archive-orders-container'),so=sortOrdersDesc(ao);
-  cont.innerHTML=so.length?so.map((o,i)=>generateOrderHTML(o,i,true)).join(''):'<p style="text-align:center;color:#64748b">لا توجد طلبات مؤرشفة</p>';
+  cont.innerHTML=so.length?so.map((o,i)=>generateOrderHTML(o,i,true)).join(''):'<p style="text-align:center;color:#64748b">لا توجد طلبات في أرشيفك</p>';
 }
-function generateOrderHTML(order,index,isArc){
-  let cust=db.customers.find(c=>String(c.id)===String(order.cid)),cn=cust?cust.name:'غير محدد',paused=isOrderPaused(order);
-  let {totalQty,totalArea}=getOrderTotals(order);
-  let doublePerimHtml=isDoubleOrder(order)?` | <span style="color:#d97706">دبل: ${getOrderDoublePerimeter(order).toFixed(2)} متر جر</span>`:'';
-  let statusPill=paused?'<span class="order-status-pill status-paused-pill">واقف</span>':'<span class="order-status-pill status-active-pill">فعال</span>';
-  let topMeta=`<div class="order-top-meta"><div class="order-num-wrap"><span class="order-num-label">رقم الطلب:</span><span class="order-num-pill">${escapeHtml(order.id)}</span>${statusPill}</div><div class="order-date-pill"><span class="order-date-text">${escapeHtml(order.date||todayDateStr)}</span></div></div>`;
-  let ib=order.images&&order.images.length?`<button onclick="openModal('${order.id}')" style="background:#8b5cf6;padding:6px;flex:1;margin:0">المخططات (${order.images.length})</button>`:'';
-  let eb=!isArc?`<button onclick="openEditOrderModal('${order.id}')" style="background:#7c3aed;padding:6px;flex:1;margin:0">تعديل</button>`:'';
-  let cb=!isArc?`<button onclick="openCompModal('${order.id}')" style="background:#dc2626;padding:6px;flex:1;margin:0">تعويض</button>`:'';
-  let ab=isArc?`<button onclick="toggleArchiveOrder('${order.id}',false)" style="background:#10b981;padding:6px;flex:1;margin:0">استعادة</button>`:`<button onclick="toggleArchiveOrder('${order.id}',true)" style="background:#475569;padding:6px;flex:1;margin:0">أرشفة</button>`;
-  let dbBtn=`<button onclick="deleteOrder('${order.id}')" style="background:#ef4444;padding:6px;flex:.7;margin:0">حذف</button>`;
-  return `<div class="card" style="border-right:4px solid ${paused?'#dc2626':(order.orderType==='labor'?'#ca8a04':'#1e3a8a')}">${topMeta}${getCompensationBannerHTML(order)}<div style="font-weight:bold;margin-bottom:4px">الزبون: ${escapeHtml(cn)} | <span style="color:#0369a1">${escapeHtml(formatGlassSpec(order.glassSpec))}</span></div><div style="font-size:.82rem;font-weight:bold;color:#334155;margin-bottom:6px">إجمالي القطع: <span style="color:red">${totalQty}</span> | المساحة: <span style="color:#059669">${formatAreaText(totalArea,order,false)}</span>${doublePerimHtml}</div><div style="display:flex;gap:5px;flex-wrap:wrap"><button onclick="openFixedPreview('${order.id}')" style="background:#0284c7;padding:6px;flex:1.2;margin:0">معاينة وطباعة</button>${ib}${eb}${cb}${ab}${dbBtn}</div></div>`;
-}
-async function toggleArchiveOrder(oid,a){
-  let o=db.orders.find(x=>String(x.id)===String(oid));if(!o||!isOrderOwner(o))return;
-  if(confirm(a?'أرشفة الطلب؟':'استعادة الطلب؟')){o.isArchived=a;await saveOrdersToServer([o],12000);try{localStorage.setItem('sys_orders',JSON.stringify(db.orders))}catch(e){}refreshActiveViews()}
-}
-async function deleteOrder(oid){
-  let o=db.orders.find(x=>String(x.id)===String(oid));if(!o||!isOrderOwner(o))return;
-  if(confirm('هل أنت متأكد من حذف الطلب نهائياً؟')){const{error}=await supabaseClient.from('orders').delete().eq('id',oid);if(!error){db.orders=db.orders.filter(x=>String(x.id)!==String(oid));try{localStorage.setItem('sys_orders',JSON.stringify(db.orders))}catch(e){}refreshActiveViews()}}
+function generateOrderHTML(order,idx,isArc){
+  let cust=db.customers.find(c=>String(c.id)===String(order.cid))||{name:'غير محدد'},paused=isOrderPaused(order),isComp=isCompensationOrder(order);
+  const {totalQty,totalArea}=getOrderTotals(order);
+  let hBg=isComp?'#fef2f2':(paused?'#fef2f2':(isArc?'#f1f5f9':'#f0fdf4')),bCol=isComp?'#dc2626':(paused?'#dc2626':(isArc?'#94a3b8':'#10b981'));
+  let metaBar=`<div class="order-top-meta"><div class="order-num-wrap"><span class="order-num-label">رقم الطلب:</span><span class="order-num-pill">${escapeHtml(order.id)}</span><span class="order-status-pill ${paused?'status-paused-pill':'status-active-pill'}">${paused?'واقف':'فعال'}</span>${isComp?'<span class="order-status-pill" style="background:#991b1b;color:#fff">تعويض</span>':''}</div><span class="order-date-pill"><span class="order-date-text">${escapeHtml(order.date||todayDateStr)}</span></span></div>`;
+  let editBtn=canEditOrder(order)?`<button onclick="openEditOrderModal('${escapeAttr(order.id)}')" style="width:auto;margin:0;padding:5px 10px;background:#7c3aed;font-size:.82rem">تعديل</button>`:'';
+  let compBtn=isOrderOwner(order)?`<button onclick="openCompModal('${escapeAttr(order.id)}')" style="width:auto;margin:0;padding:5px 10px;background:#dc2626;font-size:.82rem">تعويض</button>`:'';
+  let imgBtn=(order.images&&order.images.length)?`<button onclick="openModal('${escapeAttr(order.id)}')" style="width:auto;margin:0;padding:5px 10px;background:#475569;font-size:.82rem">المخططات (${order.images.length})</button>`:'';
+  let actions=`<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><button onclick="openFixedPreview('${escapeAttr(order.id)}')" style="width:auto;margin:0;padding:5px 11px;background:#0284c7;font-size:.82rem">معاينة وطباعة</button>${editBtn}${compBtn}${imgBtn}</div>`;
+  return `<div style="background:${hBg};border:1.5px solid ${bCol};padding:9px;border-radius:8px;margin-bottom:9px">${metaBar}${getCompensationBannerHTML(order)}<div style="font-size:.86rem"><b>الزبون:</b> ${escapeHtml(cust.name)} | <b>القطع:</b> <b style="color:#dc2626">${totalQty}</b> | <b>المساحة:</b> <b style="color:#059669">${formatAreaText(totalArea,order,false)}</b></div><div style="font-size:.82rem;color:#334155;margin-top:3px"><b>المواصفات:</b> ${escapeHtml(formatGlassSpec(order.glassSpec))}</div>${actions}</div>`;
 }
 function refreshActiveViews(){
   updateOrdersSubTabCounts();
   if(!document.getElementById('my-orders').classList.contains('hidden')){if(currentOrdersSubTab==='current')renderMyOrdersTable();else renderArchiveOrdersTable()}
   if(!document.getElementById('customers').classList.contains('hidden'))renderCustomerProfile();
+  if(!document.getElementById('compensations-page').classList.contains('hidden'))checkCompensations();
   if(!document.getElementById('daily-report').classList.contains('hidden')){populateReportEmployees();renderDailyReport()}
-  checkCompensations();
 }
-initApp();
+
+toggleOrderStructure();toggleSandOptions('all');toggleRegionInput();toggleLaborRegionInput();toggleLaborServiceMode();initApp();
 </script>
 </body>
 </html>
