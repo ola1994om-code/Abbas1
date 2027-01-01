@@ -16,10 +16,14 @@
   --sticker-w:100mm;--sticker-h:60mm;--sticker-pad:1mm;--sticker-print-scale:0.95;
 }
 body{font-family:var(--font-naskh);background:var(--bg);color:var(--text);margin:0;font-size:13.5px}
-#login-screen{display:flex;justify-content:center;align-items:center;height:100vh;background:var(--primary)}
-.login-box{background:#fff;padding:1.4rem;border-radius:8px;box-shadow:0 4px 6px rgba(0,0,0,.1);width:100%;max-width:380px;text-align:center}
+#login-screen{display:flex;justify-content:center;align-items:center;min-height:100vh;background:var(--primary);padding:16px;box-sizing:border-box}
+.login-box{background:#fff;padding:1.4rem;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);width:100%;max-width:390px;text-align:center}
 .login-box h2{color:var(--primary);margin-top:0;font-size:1.25rem}
-.login-box input{margin-bottom:.7rem;font-size:.95rem}
+.login-box input{margin-bottom:.65rem;font-size:.95rem}
+.pass-wrap{position:relative;display:flex;align-items:center;margin-bottom:.65rem}
+.pass-wrap input{margin-bottom:0;padding-left:44px}
+.toggle-pass-btn{position:absolute;left:6px;width:auto;margin:0;padding:3px 8px;font-size:.76rem;background:#e2e8f0;color:#1e293b;border-radius:4px}
+.login-status{font-size:.8rem;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:6px 8px;margin-bottom:.65rem;text-align:right;display:none;line-height:1.45}
 .login-box button:disabled{background:#94a3b8;cursor:not-allowed}
 header{background:var(--primary);color:#fff;padding:.6rem .85rem;display:flex;justify-content:space-between;align-items:center;font-size:1rem;font-weight:bold;position:sticky;top:0;z-index:50;gap:8px;flex-wrap:wrap;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .header-actions{display:flex;gap:6px;align-items:center;font-size:.8rem;font-weight:normal;flex-wrap:wrap}
@@ -80,6 +84,11 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 .comp-piece-row label{display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;flex:1;min-width:170px}
 .comp-piece-row input[type="checkbox"]{width:auto;margin:0}
 .comp-piece-row input[type="number"]{width:76px;text-align:center;direction:ltr}
+.comp-deduct-banner{background:#fff7ed!important;border:1.5px solid #ea580c;color:#9a3412!important;padding:5px 9px;border-radius:6px;font-weight:900;font-size:.8rem;margin-bottom:6px;line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.comp-deduct-tag{display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:4px;padding:1px 5px;font-size:.72rem;font-weight:800;margin-top:2px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.comp-row-zero{opacity:.62;background:#fef2f2!important}
+.comp-row-zero td{text-decoration:line-through}
+.comp-row-zero td.no-strike{text-decoration:none!important}
 #fixed-preview-modal{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:#cbd5e1;z-index:9999;flex-direction:column;overflow:hidden}
 .preview-top-bar{background:#1e3a8a;width:100%;flex-shrink:0;padding:8px;box-sizing:border-box;box-shadow:0 2px 5px rgba(0,0,0,.3);z-index:10}
 .print-actions-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:5px;flex-wrap:wrap}
@@ -291,8 +300,12 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 <div class="login-box">
 <h2>تسجيل الدخول للمنظومة</h2>
 <p id="login-company-subtitle" style="color:#4b5563;font-size:.86rem;margin-bottom:1rem">شركة عباس للزجاج — يرجى إدخال بيانات حسابك للمتابعة</p>
-<input type="text" id="login-name" placeholder="اسم المستخدم" autocomplete="username">
-<input type="password" id="login-pass" placeholder="كلمة المرور" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+<input type="text" id="login-name" placeholder="اسم المستخدم" autocomplete="username" autocapitalize="none" autocorrect="off">
+<div class="pass-wrap">
+  <input type="password" id="login-pass" placeholder="كلمة المرور" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+  <button type="button" class="toggle-pass-btn" onclick="toggleLoginPassword()">إظهار</button>
+</div>
+<div id="login-status" class="login-status"></div>
 <button id="login-btn" onclick="login()" style="font-size:.98rem;padding:8px">تسجيل الدخول</button>
 </div>
 </div>
@@ -632,7 +645,7 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 </div>
 </div>
 <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:7px;padding:8px;margin-bottom:10px">
-<div style="font-weight:900;color:#991b1b;margin-bottom:6px;font-size:.86rem">اختر القطع والعدد المطلوب تعويضه:</div>
+<div style="font-weight:900;color:#991b1b;margin-bottom:6px;font-size:.86rem">اختر القطع والعدد المطلوب تعويضه (سيتم خصمها من الطلب الأساسي):</div>
 <div id="comp-pieces-selector"></div>
 </div>
 <div style="display:flex;gap:8px">
@@ -788,9 +801,9 @@ button:disabled{background:#94a3b8!important;cursor:not-allowed;opacity:.85}
 <button type="button" id="sticker-side-2" class="sticker-side-btn" onclick="setStickerPrintSide('layer2')">الطبقة 2</button>
 </div>
 <div class="top-bar-nav">
-<button id="btn-next-page" onclick="nextPreviewPage()">التالي &lt;</button>
+<button id="btn-next-page" onclick="nextPreviewPage()">التالي <</button>
 <span id="preview-page-indicator">صفحة 1 من X</span>
-<button id="btn-prev-page" onclick="prevPreviewPage()">&gt; السابق</button>
+<button id="btn-prev-page" onclick="prevPreviewPage()">> السابق</button>
 </div>
 </div>
 <div class="preview-body-container" id="preview-body-container"><div id="preview-scale-wrapper"></div></div>
@@ -804,21 +817,78 @@ const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY
 const DEFAULT_LOGO_SRC='';
 const PRINT_ROWS_PER_A4=25;
 const STICKER_PRESETS=['100x60','105x62','110x70','120x80','90x50','80x50','70x40'];
+const COMP_WORD='TAWEED';
+
+const memStorage={};
+function safeStorageGet(store,key){
+  try{
+    const s=store==='session'?window.sessionStorage:window.localStorage;
+    if(s)return s.getItem(key);
+  }catch(e){}
+  return memStorage[`${store}:${key}`]??null;
+}
+function safeStorageSet(store,key,val){
+  memStorage[`${store}:${key}`]=String(val);
+  try{
+    const s=store==='session'?window.sessionStorage:window.localStorage;
+    if(s)s.setItem(key,String(val));
+  }catch(e){}
+}
+function safeStorageRemove(store,key){
+  delete memStorage[`${store}:${key}`];
+  try{
+    const s=store==='session'?window.sessionStorage:window.localStorage;
+    if(s)s.removeItem(key);
+  }catch(e){}
+}
 
 let currentOrdersSubTab='current',refreshIntervalId=null,isLoggingIn=false,isSavingOrder=false,isSavingLaborOrder=false,isIssuingComp=false,isSavingEditOrder=false,isRefreshingNow=false;
 let editingOrderPieces=[],editingOrderType='sales',pendingLogoDraft=null,activePreviewOrderId=null,cutPrintSide='all',stickerPrintSide='all';
 const regionSaveTimers={};
 
 let db={customers:[],employees:[],orders:[]},tempPieces=[],tempLaborPieces=[],todayDateStr=getEnglishDate(),currentUser=null,previewPagesArray=[],currentPreviewIndex=0;
-let savedLogo=localStorage.getItem('sys_logo')||DEFAULT_LOGO_SRC;
-let sysCompanyInfo=JSON.parse(localStorage.getItem('sys_company_info')||'null')||{name:'شركة عباس للزجاج',phone:'',address:''};
-let stickerConfig=JSON.parse(localStorage.getItem('sys_sticker_cfg')||'null')||{preset:'100x60',w:100,h:60,pad:1,scale:0.95};
+let savedLogo=safeStorageGet('local','sys_logo')||DEFAULT_LOGO_SRC;
+let sysCompanyInfo=(()=>{try{return JSON.parse(safeStorageGet('local','sys_company_info')||'null')||{name:'شركة عباس للزجاج',phone:'',address:''}}catch(e){return {name:'شركة عباس للزجاج',phone:'',address:''}}})();
+let stickerConfig=(()=>{try{return JSON.parse(safeStorageGet('local','sys_sticker_cfg')||'null')||{preset:'100x60',w:100,h:60,pad:1,scale:0.95}}catch(e){return {preset:'100x60',w:100,h:60,pad:1,scale:0.95}}})();
 
 function toEnDigits(str){if(str===null||str===undefined)return '';return String(str).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵٦٧٨٩'.indexOf(d))}
-function escapeHtml(str){return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-function escapeAttr(str){return escapeHtml(str).replace(/'/g,'&#39;')}
+function escapeHtml(str){return String(str||'').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"')}
+function escapeAttr(str){return escapeHtml(str).replace(/'/g,'')}
 function chunkArray(arr,size){const out=[];for(let i=0;i<arr.length;i+=size)out.push(arr.slice(i,i+size));return out}
 function formatDim(n){const v=Math.round((parseFloat(n)||0)*100)/100;return Number.isInteger(v)?String(v):String(v)}
+
+function toggleLoginPassword(){
+  const inp=document.getElementById('login-pass');
+  const btn=document.querySelector('.toggle-pass-btn');
+  if(!inp||!btn)return;
+  if(inp.type==='password'){inp.type='text';btn.textContent='إخفاء'}
+  else{inp.type='password';btn.textContent='إظهار'}
+}
+function showLoginStatus(msg){
+  const el=document.getElementById('login-status');
+  if(!el)return;
+  if(!msg){el.style.display='none';el.textContent='';return}
+  el.style.display='block';
+  el.textContent=msg;
+}
+
+function getBaseOrderId(order){
+  if(!order)return '';
+  const pid=(order.rawSpecs&&order.rawSpecs.parentOrderId)||order.parentOrderId;
+  return String(pid||order.id||'').trim();
+}
+function getNextCompensationOrderId(orig){
+  const baseId=getBaseOrderId(orig);
+  const existingIds=new Set((db.orders||[]).map(o=>String(o.id||'').toUpperCase()));
+  for(let i=1;i<=COMP_WORD.length;i++){
+    const candidate=baseId+COMP_WORD.slice(0,i);
+    if(!existingIds.has(candidate.toUpperCase()))return candidate;
+  }
+  let n=COMP_WORD.length+1;
+  while(existingIds.has((baseId+COMP_WORD+n).toUpperCase()))n++;
+  return baseId+COMP_WORD+n;
+}
+
 function getSpacerDeductionCm(order){
   if(!order||!isDoubleOrder(order))return 0;
   const n=parseFloat(toEnDigits(order.rawSpecs&&order.rawSpecs.spacerDeductCm));
@@ -829,8 +899,10 @@ function isDoubleOrder(order){
   return order&&order.orderType!=='labor'&&(st==='دبل فتراج'||st==='دبل');
 }
 function getPiecePerimeter(p){
+  const q=Math.max(0,parseInt(p.qty)||0);
+  if(q===0)return 0;
   if(p&&typeof p.perimeter==='number'&&!isNaN(p.perimeter)&&p.perimeter>0)return p.perimeter;
-  return (((parseFloat(p.len)||0)+(parseFloat(p.wid)||0))*2/100)*(parseInt(p.qty)||0);
+  return (((parseFloat(p.len)||0)+(parseFloat(p.wid)||0))*2/100)*q;
 }
 function getPieceMeasure(p,order,forcePerimeter=false){
   if(forcePerimeter && order && isDoubleOrder(order)) return getPiecePerimeter(p);
@@ -848,6 +920,21 @@ function buildSummaryRowHTML(qty,area,order=null,forcePerimeter=false,customLabe
     <div class="order-summary-box"><div class="order-summary-lbl">عدد القطع</div><div class="order-summary-val">${qty}</div></div>
     <div class="order-summary-box area-box"><div class="order-summary-lbl">${lbl}</div><div class="order-summary-val">${formatAreaText(area,order,forcePerimeter)}</div></div>
   </div>`;
+}
+
+function getPieceCompNoteHTML(p){
+  if(!p||!Array.isArray(p.compensatedRefs)||!p.compensatedRefs.length)return '';
+  return p.compensatedRefs.map(ref=>`<div class="comp-deduct-tag">تم تعويض (${escapeHtml(ref.qty)}) بالطلب رقم #${escapeHtml(ref.issuedOrderId)}${ref.reason?' بدل '+escapeHtml(ref.reason):''}</div>`).join('');
+}
+function getOriginalOrderCompBannerHTML(order){
+  if(!order||!Array.isArray(order.compensations))return '';
+  const issued=order.compensations.filter(c=>c&&c.issuedOrderId&&c.status!=='مرفوض');
+  if(!issued.length)return '';
+  const lines=issued.map(c=>{
+    const totalCompQty=(Array.isArray(c.items)?c.items:[]).reduce((s,it)=>s+(parseInt(it.qty)||0),0);
+    return `• تم تعويض <b>${totalCompQty}</b> قطعة (بدل ${escapeHtml(c.reason||'تعويض')}) بالطلب رقم <b>#${escapeHtml(c.issuedOrderId)}</b> وخُصمت من هذا الطلب`;
+  }).join('<br>');
+  return `<div class="comp-deduct-banner">تنبيه خصم تعويض:<br>${lines}</div>`;
 }
 
 function getLastOrderIdNumber(){
@@ -892,9 +979,7 @@ function applyStickerConfigUI(){
   if(hi)hi.value=dims.h;
   if(ss)ss.value=String(scale);
 }
-function saveStickerConfig(){
-  try{localStorage.setItem('sys_sticker_cfg',JSON.stringify(stickerConfig))}catch(e){}
-}
+function saveStickerConfig(){safeStorageSet('local','sys_sticker_cfg',JSON.stringify(stickerConfig))}
 function applyStickerPresetChange(){
   const ps=document.getElementById('sticker-preset-select');
   if(!ps||ps.value==='custom')return;
@@ -977,9 +1062,9 @@ function saveCompanySettings(){
   const name=document.getElementById('cfg-company-name').value.trim()||'شركة عباس للزجاج';
   const phone=document.getElementById('cfg-company-phone').value.trim(),address=document.getElementById('cfg-company-address').value.trim();
   sysCompanyInfo={name,phone,address};
-  try{localStorage.setItem('sys_company_info',JSON.stringify(sysCompanyInfo))}catch(e){}
+  safeStorageSet('local','sys_company_info',JSON.stringify(sysCompanyInfo));
   savedLogo=pendingLogoDraft||'';
-  try{if(savedLogo)localStorage.setItem('sys_logo',savedLogo);else localStorage.removeItem('sys_logo')}catch(e){}
+  if(savedLogo)safeStorageSet('local','sys_logo',savedLogo);else safeStorageRemove('local','sys_logo');
   applyCompanyBranding();closeCompanySettingsModal();alert('تم حفظ إعدادات الشركة واللوغو بنجاح ✓');
 }
 
@@ -1037,13 +1122,18 @@ function buildCustomerOrderPageHTML(order,customer){
   const cNameShort=cName.split(' ').slice(0,2).join(' ');
   const infoCardsHtml=buildOrderInfoCards(order,creatorName,cNameShort,'preview');
   const layersStrip=buildMultiLayerStripHTML(order,'all');
-  const pausedBanner=getPausedBannerHTML(order),compBanner=getCompensationBannerHTML(order);
+  const pausedBanner=getPausedBannerHTML(order),compBanner=getCompensationBannerHTML(order),origCompBanner=getOriginalOrderCompBannerHTML(order);
   const sandBanner=getSandBannerHTML(order,'background:#fff7ed;border:1.5px solid #ea580c;color:#9a3412;padding:5px;border-radius:6px;font-weight:bold;text-align:center;margin-bottom:7px;font-size:.86rem');
   const stagesSummary=getOrderStagesSummary(order);
   const stagesBanner=stagesSummary?`<div class="customer-stages-banner">مراحل الطلب: ${escapeHtml(stagesSummary)}</div>`:'';
   let cTQ=0,cTA=0;
-  const cPH=(order.pieces||[]).map((p,idx)=>{cTQ+=p.qty;cTA+=getPieceMeasure(p,order,false);return `<tr style="border-bottom:1px solid #bfdbfe"><td style="padding:5px;font-weight:bold;color:#1e40af">${idx+1}</td><td style="padding:5px;direction:ltr;font-weight:bold">${escapeHtml(p.len)}</td><td style="padding:5px;direction:ltr;font-weight:bold">${escapeHtml(p.wid)}</td><td style="padding:5px;color:red;font-weight:bold;background:#dbeafe">${escapeHtml(p.qty)}</td></tr>`}).join('');
-  return `${buildOrderCornerHeaderHTML(companyName,'طلب زبون','#059669',order.date||todayDateStr)}${pausedBanner}${compBanner}${infoCardsHtml}${layersStrip}${stagesBanner}${sandBanner}<div style="background:#fefce8;border:1.5px solid #f59e0b;border-radius:6px;padding:6px;font-size:.86rem;font-weight:bold;color:#854d0e;text-align:center;margin-bottom:7px">${escapeHtml(formatGlassSpec(order.glassSpec))}</div><div style="border:1px solid #1e3a8a;border-radius:6px;background:#f8fafc;overflow:hidden"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.88rem"><tr style="background:#1e3a8a;color:#fff"><th style="padding:5px">الرقم</th><th style="padding:5px">الطول (سم)</th><th style="padding:5px">العرض (سم)</th><th style="padding:5px">العدد</th></tr>${cPH}</table></div>${buildSummaryRowHTML(cTQ,cTA,order,false)}`;
+  const cPH=(order.pieces||[]).map((p,idx)=>{
+    const q=Math.max(0,parseInt(p.qty)||0);
+    cTQ+=q;cTA+=getPieceMeasure(p,order,false);
+    const noteHtml=getPieceCompNoteHTML(p);
+    return `<tr class="${q===0?'comp-row-zero':''}" style="border-bottom:1px solid #bfdbfe"><td style="padding:5px;font-weight:bold;color:#1e40af">${idx+1}</td><td style="padding:5px;direction:ltr;font-weight:bold">${escapeHtml(p.len)}</td><td style="padding:5px;direction:ltr;font-weight:bold">${escapeHtml(p.wid)}</td><td class="no-strike" style="padding:5px;color:red;font-weight:bold;background:#dbeafe">${q}${noteHtml?`<div>${noteHtml}</div>`:''}</td></tr>`;
+  }).join('');
+  return `${buildOrderCornerHeaderHTML(companyName,'طلب زبون','#059669',order.date||todayDateStr)}${pausedBanner}${compBanner}${origCompBanner}${infoCardsHtml}${layersStrip}${stagesBanner}${sandBanner}<div style="background:#fefce8;border:1.5px solid #f59e0b;border-radius:6px;padding:6px;font-size:.86rem;font-weight:bold;color:#854d0e;text-align:center;margin-bottom:7px">${escapeHtml(formatGlassSpec(order.glassSpec))}</div><div style="border:1px solid #1e3a8a;border-radius:6px;background:#f8fafc;overflow:hidden"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.88rem"><tr style="background:#1e3a8a;color:#fff"><th style="padding:5px">الرقم</th><th style="padding:5px">الطول (سم)</th><th style="padding:5px">العرض (سم)</th><th style="padding:5px">العدد</th></tr>${cPH}</table></div>${buildSummaryRowHTML(cTQ,cTA,order,false)}`;
 }
 function buildCustomerOrderQRValue(order,extra=''){
   const oid=encodeURIComponent(String(order.id||''));
@@ -1099,7 +1189,9 @@ function buildOrderStickerEntries(order,layerFilter='all'){
   const laborNote=getStickerLaborNote(order);
   const orderDate=order.date||todayDateStr||'';
   pieces.forEach((p,pieceIdx)=>{
-    const qty=Math.max(1,parseInt(p.qty,10)||1),stagesTxt=getPieceStagesLabel(order,p),dimsText=`${p.len} × ${p.wid} سم`;
+    const qty=Math.max(0,parseInt(p.qty,10)||0);
+    if(qty===0)return;
+    const stagesTxt=getPieceStagesLabel(order,p),dimsText=`${p.len} × ${p.wid} سم`;
     for(let copyNum=1;copyNum<=qty;copyNum++){
       const copyLabel=qty>1?`${pieceIdx+1} (${copyNum}/${qty})`:`${pieceIdx+1}`;
       if(isDouble){
@@ -1158,14 +1250,14 @@ async function saveCustomerToServer(obj,ms=12000){
   try{const{error}=await withTimeout(supabaseClient.from('customers').upsert([obj]),ms);if(error)return{ok:false,message:error.message||'خطأ في السيرفر'};return{ok:true}}
   catch(e){return{ok:false,message:e.message||'تعذر الاتصال بالسيرفر'}}
 }
-async function getFreshNextOrderIdFromServer(){
-  let loc=getNextOrderId();
-  try{const{data,error}=await withTimeout(supabaseClient.from('orders').select('id'),6000);if(!error&&Array.isArray(data)){let mx=0;data.forEach(o=>{let n=parseInt(o.id);if(!isNaN(n)&&n>mx&&n<1000000)mx=n});return Math.max(loc,mx===0?1:mx+1)}}catch(e){}
-  return loc;
-}
 function sortOrdersDesc(l){return[...l].sort((a,b)=>{let nA=parseInt(a.id),nB=parseInt(b.id);if(!isNaN(nA)&&!isNaN(nB))return nB-nA;return String(b.id).localeCompare(String(a.id))})}
-function getPieceArea(p){if(p&&typeof p.area==='number'&&!isNaN(p.area))return p.area;return(((parseFloat(p.len)||0)*(parseFloat(p.wid)||0))/10000)*(parseInt(p.qty)||0)}
-function getOrderTotals(order){let totalQty=0,totalArea=0;(order&&Array.isArray(order.pieces)?order.pieces:[]).forEach(p=>{totalQty+=parseInt(p.qty)||0;totalArea+=getPieceMeasure(p,order,false)});return {totalQty,totalArea}}
+function getPieceArea(p){
+  const q=Math.max(0,parseInt(p.qty)||0);
+  if(q===0)return 0;
+  if(p&&typeof p.area==='number'&&!isNaN(p.area))return p.area;
+  return(((parseFloat(p.len)||0)*(parseFloat(p.wid)||0))/10000)*q;
+}
+function getOrderTotals(order){let totalQty=0,totalArea=0;(order&&Array.isArray(order.pieces)?order.pieces:[]).forEach(p=>{totalQty+=Math.max(0,parseInt(p.qty)||0);totalArea+=getPieceMeasure(p,order,false)});return {totalQty,totalArea}}
 function getOrderDoublePerimeter(order){if(!isDoubleOrder(order))return 0;let tot=0;(order&&Array.isArray(order.pieces)?order.pieces:[]).forEach(p=>{tot+=getPiecePerimeter(p)});return tot}
 function isOrderPaused(o){return Boolean(o&&o.rawSpecs&&o.rawSpecs.isPaused)}
 function getPausedBannerHTML(o){return isOrderPaused(o)?`<div class="paused-order-banner">تنبيه: هذا الطلب واقف حالياً</div>`:''}
@@ -1180,19 +1272,8 @@ function hasOrderSecurit(order,piece){
   if(piece&&Array.isArray(piece.requiredStages)&&(piece.requiredStages.includes('فرن (دخول)')||piece.requiredStages.includes('فرن')))return true;
   return false;
 }
-function hasLoading(order){
-  return Boolean(order);
-}
-function hasDelivery(order){
-  if(!order)return false;
-  const rs=order.rawSpecs||{};
-  return Boolean(rs.gDelivery);
-}
-function hasInstall(order){
-  if(!order)return false;
-  const rs=order.rawSpecs||{};
-  return Boolean(rs.gInstall);
-}
+function hasDelivery(order){if(!order)return false;const rs=order.rawSpecs||{};return Boolean(rs.gDelivery)}
+function hasInstall(order){if(!order)return false;const rs=order.rawSpecs||{};return Boolean(rs.gInstall)}
 function hasDeliveryOrInstall(order){return hasDelivery(order)||hasInstall(order)}
 
 function getPieceStagesLabel(order,piece){
@@ -1314,7 +1395,7 @@ function getDeliveryRegionBoxHTML(o,mode='preview'){
 function updateOrderRegionDraft(oid,val){
   const o=db.orders.find(x=>String(x.id)===String(oid));if(!o||!isOrderOwner(o))return;
   if(!o.rawSpecs||typeof o.rawSpecs!=='object')o.rawSpecs={};
-  o.rawSpecs.region=val;try{localStorage.setItem('sys_orders',JSON.stringify(db.orders))}catch(e){}
+  o.rawSpecs.region=val;safeStorageSet('local','sys_orders',JSON.stringify(db.orders));
   if(regionSaveTimers[oid])clearTimeout(regionSaveTimers[oid]);
   regionSaveTimers[oid]=setTimeout(()=>{saveOrdersToServer([o],10000).catch(()=>{})},900);
 }
@@ -1323,14 +1404,21 @@ function normalizeLoginName(s){if(!s)return '';return String(s).replace(/[\u064B
 function normalizePassword(v){if(v===undefined||v===null)return '';return toEnDigits(v).trim()}
 function formatGlassSpec(spec){if(!spec)return 'غير محدد';if(spec.startsWith('[أجور'))return spec;return spec.replace(/دبل فتراج/g,'دبل').trim()}
 function loadLocalCache(){
-  try{const c=JSON.parse(localStorage.getItem('sys_customers')||'[]'),e=JSON.parse(localStorage.getItem('sys_employees')||'[]'),o=JSON.parse(localStorage.getItem('sys_orders')||'[]');if(Array.isArray(c)&&c.length)db.customers=c;if(Array.isArray(e)&&e.length)db.employees=e;if(Array.isArray(o)&&o.length)db.orders=o.map(sanitizeOrderForDB)}catch(e){}
+  try{
+    const c=JSON.parse(safeStorageGet('local','sys_customers')||'[]');
+    const e=JSON.parse(safeStorageGet('local','sys_employees')||'[]');
+    const o=JSON.parse(safeStorageGet('local','sys_orders')||'[]');
+    if(Array.isArray(c)&&c.length)db.customers=c;
+    if(Array.isArray(e)&&e.length)db.employees=e;
+    if(Array.isArray(o)&&o.length)db.orders=o.map(sanitizeOrderForDB);
+  }catch(e){}
 }
-async function fetchEmployeesFresh(ms=8000){
+async function fetchEmployeesFresh(ms=10000){
   try{
     const r=await withTimeout(supabaseClient.from('employees').select('*'),ms);
     if(r&&!r.error&&Array.isArray(r.data)){
       db.employees=r.data;
-      try{localStorage.setItem('sys_employees',JSON.stringify(db.employees))}catch(e){}
+      safeStorageSet('local','sys_employees',JSON.stringify(db.employees));
       return{ok:true,error:null,count:r.data.length};
     }
     return{ok:false,error:(r&&r.error&&r.error.message)||'تعذر قراءة جدول الموظفين من السيرفر',count:0};
@@ -1341,9 +1429,9 @@ async function fetchEmployeesFresh(ms=8000){
 async function syncAllDataFromServer(){
   try{
     const[cR,eR,oR]=await Promise.all([supabaseClient.from('customers').select('*'),supabaseClient.from('employees').select('*'),supabaseClient.from('orders').select('*')]);
-    if(cR&&!cR.error&&Array.isArray(cR.data)){db.customers=cR.data;try{localStorage.setItem('sys_customers',JSON.stringify(db.customers))}catch(e){}}
-    if(eR&&!eR.error&&Array.isArray(eR.data)){db.employees=eR.data;try{localStorage.setItem('sys_employees',JSON.stringify(db.employees))}catch(e){}}
-    if(oR&&!oR.error&&Array.isArray(oR.data)){db.orders=oR.data.map(sanitizeOrderForDB);try{localStorage.setItem('sys_orders',JSON.stringify(db.orders))}catch(e){}}
+    if(cR&&!cR.error&&Array.isArray(cR.data)){db.customers=cR.data;safeStorageSet('local','sys_customers',JSON.stringify(db.customers))}
+    if(eR&&!eR.error&&Array.isArray(eR.data)){db.employees=eR.data;safeStorageSet('local','sys_employees',JSON.stringify(db.employees))}
+    if(oR&&!oR.error&&Array.isArray(oR.data)){db.orders=oR.data.map(sanitizeOrderForDB);safeStorageSet('local','sys_orders',JSON.stringify(db.orders))}
   }catch(e){}
   updateLastOrderIdIndicators();
 }
@@ -1391,8 +1479,8 @@ async function initApp(){
   if(standaloneOrderId){await renderStandaloneCustomerOrder(standaloneOrderId);return}
   loadLocalCache();
   updateLastOrderIdIndicators();
-  let su=null;try{su=sessionStorage.getItem('loggedInUser')}catch(e){}
-  if(su){try{currentUser=JSON.parse(su);showMainApp()}catch(e){}}
+  let su=safeStorageGet('session','loggedInUser')||safeStorageGet('local','loggedInUser');
+  if(su){try{currentUser=JSON.parse(su);if(currentUser&&currentUser.id)showMainApp()}catch(e){}}
   syncAllDataFromServer().then(()=>{
     updateDropdowns();updateLastOrderIdIndicators();if(currentUser){checkCompensations();refreshActiveViews()}
   });
@@ -1402,44 +1490,63 @@ async function initApp(){
 }
 async function refreshCompensationsFromServer(){
   if(isSavingOrder||isSavingLaborOrder||isIssuingComp||isSavingEditOrder)return;
-  try{const{data,error}=await withTimeout(supabaseClient.from('orders').select('*'),10000);if(!error&&Array.isArray(data)){db.orders=data.map(sanitizeOrderForDB);try{localStorage.setItem('sys_orders',JSON.stringify(db.orders))}catch(e){}}}catch(e){}
+  try{const{data,error}=await withTimeout(supabaseClient.from('orders').select('*'),10000);if(!error&&Array.isArray(data)){db.orders=data.map(sanitizeOrderForDB);safeStorageSet('local','sys_orders',JSON.stringify(db.orders))}}catch(e){}
   updateLastOrderIdIndicators();
   checkCompensations();
   if(!document.getElementById('my-orders').classList.contains('hidden')){updateOrdersSubTabCounts();if(currentOrdersSubTab==='current')renderMyOrdersTable();else renderArchiveOrdersTable()}
 }
 async function login(){
   if(isLoggingIn)return;
-  const rawName=(document.getElementById('login-name').value||'').trim(),rawPass=normalizePassword(document.getElementById('login-pass').value||'');
-  if(!rawName||!rawPass){alert('يرجى إدخال اسم المستخدم وكلمة المرور!');return}
+  showLoginStatus('');
+  const rawName=(document.getElementById('login-name').value||'').trim();
+  const rawPass=normalizePassword(document.getElementById('login-pass').value||'');
+  if(!rawName||!rawPass){showLoginStatus('يرجى إدخال اسم المستخدم وكلمة المرور!');return}
   const btn=document.getElementById('login-btn');isLoggingIn=true;btn.disabled=true;btn.innerText='جاري التحقق...';
   try{
-    const fetchRes=await fetchEmployeesFresh(8000);
+    const fetchRes=await fetchEmployeesFresh(10000);
     if(!db.employees.length)loadLocalCache();
     if(!db.employees.length){
-      const reason=fetchRes&&fetchRes.error?` (${fetchRes.error})`:' (جدول employees فارغ في Supabase)';
-      alert('لم يتم العثور على أي حسابات موظفين من السيرفر'+reason);
+      const reason=fetchRes&&fetchRes.error?` (${fetchRes.error})`:' (جدول employees فارغ أو محجوب بصلاحيات RLS)';
+      showLoginStatus('تعذر جلب حسابات الموظفين من السيرفر'+reason);
       return;
     }
     const n=normalizeLoginName(rawName);
-    let u=db.employees.find(e=>{
+    const nameMatches=db.employees.filter(e=>{
       const empName=normalizeLoginName(e.name||'');
       const empUser=normalizeLoginName(e.username||'');
-      const empPass=normalizePassword(e.pass!==undefined&&e.pass!==null?e.pass:(e.password!==undefined&&e.password!==null?e.password:e.pin));
-      return (empName===n||empUser===n)&&empPass===rawPass;
+      const empFull=normalizeLoginName(e.full_name||'');
+      return empName===n||empUser===n||empFull===n;
+    });
+    let u=nameMatches.find(e=>{
+      const rawEmpPass=e.pass!==undefined&&e.pass!==null?e.pass:(e.password!==undefined&&e.password!==null?e.password:e.pin);
+      return normalizePassword(rawEmpPass)===rawPass;
     });
     if(u){
-      currentUser=u;try{sessionStorage.setItem('loggedInUser',JSON.stringify(u))}catch(e){}
-      showMainApp();syncAllDataFromServer().then(()=>{updateDropdowns();updateLastOrderIdIndicators();checkCompensations();refreshActiveViews()});
+      currentUser=u;
+      safeStorageSet('session','loggedInUser',JSON.stringify(u));
+      safeStorageSet('local','loggedInUser',JSON.stringify(u));
+      showLoginStatus('');
+      showMainApp();
+      syncAllDataFromServer().then(()=>{updateDropdowns();updateLastOrderIdIndicators();checkCompensations();refreshActiveViews()});
+    }else if(nameMatches.length){
+      showLoginStatus('كلمة المرور غير صحيحة لحساب «'+rawName+'». تأكد من الأحرف/الأرقام أو زر إظهار.');
     }else{
-      alert('اسم المستخدم أو كلمة المرور غير صحيحة أو غير مسجل في شؤون العمال!');
+      showLoginStatus('اسم المستخدم «'+rawName+'» غير موجود في قائمة الموظفين.');
     }
-  }catch(err){alert('خطأ أثناء تسجيل الدخول: '+(err&&err.message?err.message:err))}
+  }catch(err){showLoginStatus('خطأ أثناء تسجيل الدخول: '+(err&&err.message?err.message:err))}
   finally{isLoggingIn=false;btn.disabled=false;btn.innerText='تسجيل الدخول'}
 }
-function logout(){try{sessionStorage.removeItem('loggedInUser')}catch(e){}currentUser=null;if(refreshIntervalId){clearInterval(refreshIntervalId);refreshIntervalId=null}document.getElementById('main-app').classList.add('hidden');document.getElementById('login-screen').style.display='flex'}
+function logout(){
+  safeStorageRemove('session','loggedInUser');
+  safeStorageRemove('local','loggedInUser');
+  currentUser=null;
+  if(refreshIntervalId){clearInterval(refreshIntervalId);refreshIntervalId=null}
+  document.getElementById('main-app').classList.add('hidden');
+  document.getElementById('login-screen').style.display='flex';
+}
 function showMainApp(){
   document.getElementById('login-screen').style.display='none';document.getElementById('main-app').classList.remove('hidden');
-  document.getElementById('user-welcome').innerText=`${currentUser.name} (${currentUser.role})`;
+  document.getElementById('user-welcome').innerText=`${currentUser.name} (${currentUser.role||''})`;
   document.querySelectorAll('#admin-layout .tab').forEach(t=>t.style.display='block');
   applyCompanyBranding();updateLastOrderIdIndicators();showSection('my-orders',document.getElementById('tab-my-orders'));checkCompensations();
   if(refreshIntervalId)clearInterval(refreshIntervalId);
@@ -1632,7 +1739,7 @@ async function addCustomer(){
   btn.disabled=true;btn.innerText='جاري الحفظ...';
   const res=await saveCustomerToServer(nc);btn.disabled=false;btn.innerText='حفظ الزبون';
   if(!res.ok)return alert('تعذر حفظ الزبون: '+res.message);
-  db.customers.push(nc);try{localStorage.setItem('sys_customers',JSON.stringify(db.customers))}catch(e){}updateDropdowns();
+  db.customers.push(nc);safeStorageSet('local','sys_customers',JSON.stringify(db.customers));updateDropdowns();
   document.getElementById('cust-name').value='';document.getElementById('cust-phone').value='';document.getElementById('cust-address').value='';
   alert('تم حفظ الزبون بنجاح ✓');
 }
@@ -1730,7 +1837,7 @@ async function saveOrder(){
   if(struct!=='مفرد'&&!document.getElementById('p-thick2').value)return alert('أدخل سماكة الطبقة الثانية!');
   let manualOid=toEnDigits(document.getElementById('order-id').value.trim());
   if(!manualOid)return alert('الرجاء إدخال رقم الطلب!');
-  if(db.orders.some(o=>String(o.id)===String(manualOid)))return alert(`رقم الطلب (${manualOid}) مستخدم مسبقاً! يرجى اختيار رقم آخر.`);
+  if(db.orders.some(o=>String(o.id).toUpperCase()===String(manualOid).toUpperCase()))return alert(`رقم الطلب (${manualOid}) مستخدم مسبقاً! يرجى اختيار رقم آخر.`);
   let rVal=document.getElementById('order-region').value.trim(),cutMm=Math.max(0,parseFloat(toEnDigits(document.getElementById('g-cut-allowance').value))||0);
   let btn=document.getElementById('btn-save-order');isSavingOrder=true;btn.disabled=true;btn.innerText='جاري الإرسال...';
   try{
@@ -1760,7 +1867,7 @@ async function saveOrder(){
     let newOrder={id:oid,cid,date:getEnglishDate(),orderType:'sales',glassSpec:finalGlassSpec,rawSpecs,targetDepartments:[],images:[],pieces:pc,compensations:[],isArchived:false,isDelivered:false,isReady:false,creatorId:currentUser.id,creatorName:currentUser.name};
     const res=await saveOrdersToServer([newOrder],15000);
     if(!res.ok)return alert('فشل الإرسال: '+res.message);
-    db.orders.push(newOrder);try{localStorage.setItem('sys_orders',JSON.stringify(db.orders))}catch(e){}
+    db.orders.push(newOrder);safeStorageSet('local','sys_orders',JSON.stringify(db.orders));
     tempPieces=[];renderTempPieces();
     ['search-order-cust','p-color1','p-color2','p-thick1','p-thick2','p-spacer','p-double-total','order-region'].forEach(id=>document.getElementById(id).value='');
     document.getElementById('p-spacer-deduct').value='0';
@@ -1779,7 +1886,7 @@ async function saveLaborOrder(){
   if(!thick)return alert('أدخل سماكة الزجاج!');
   let manualOid=toEnDigits(document.getElementById('labor-order-id').value.trim());
   if(!manualOid)return alert('الرجاء إدخال رقم الطلب!');
-  if(db.orders.some(o=>String(o.id)===String(manualOid)))return alert(`رقم الطلب (${manualOid}) مستخدم مسبقاً! يرجى اختيار رقم آخر.`);
+  if(db.orders.some(o=>String(o.id).toUpperCase()===String(manualOid).toUpperCase()))return alert(`رقم الطلب (${manualOid}) مستخدم مسبقاً! يرجى اختيار رقم آخر.`);
   const mode=document.getElementById('labor-service-mode').value;
   let btn=document.getElementById('btn-save-labor-order');isSavingLaborOrder=true;btn.disabled=true;btn.innerText='جاري الإرسال...';
   try{
@@ -1833,7 +1940,7 @@ async function saveLaborOrder(){
     };
     const res=await saveOrdersToServer([newOrder],15000);
     if(!res.ok)return alert('فشل الإرسال: '+res.message);
-    db.orders.push(newOrder);try{localStorage.setItem('sys_orders',JSON.stringify(db.orders))}catch(e){}
+    db.orders.push(newOrder);safeStorageSet('local','sys_orders',JSON.stringify(db.orders));
     tempLaborPieces=[];renderLaborTempPieces();
     ['labor-type-label','labor-desc','labor-thick','labor-region'].forEach(id=>document.getElementById(id).value='');
     updateLastOrderIdIndicators();
@@ -1848,11 +1955,13 @@ function openCompModal(oid){
   if(!o||!isOrderOwner(o))return alert('غير مسموح: يمكنك إصدار تعويض لطلباتك فقط.');
   const pieces=Array.isArray(o.pieces)?o.pieces:[];
   if(!pieces.length)return alert('لا توجد قطع في هذا الطلب للتعويض.');
+  const availablePieces=pieces.map((p,idx)=>({p,idx,maxQ:Math.max(0,parseInt(p.qty)||0)})).filter(x=>x.maxQ>0);
+  if(!availablePieces.length)return alert('تم تعويض جميع قطع هذا الطلب بالفعل.');
   document.getElementById('comp-source-order-id').value=o.id;document.getElementById('comp-modal-order-id').innerText=o.id;
   document.getElementById('comp-reason-select').value='كسر';document.getElementById('comp-details-input').value='';
-  document.getElementById('comp-pieces-selector').innerHTML=pieces.map((p,idx)=>{
-    const maxQ=Math.max(1,parseInt(p.qty)||1);
-    return `<div class="comp-piece-row"><label><input type="checkbox" class="comp-piece-chk" data-idx="${idx}" ${idx===0?'checked':''}><span><b>#${idx+1}</b> — <span style="direction:ltr">${escapeHtml(p.len)} × ${escapeHtml(p.wid)}</span> (متاح: <b>${maxQ}</b>)</span></label><div style="display:flex;align-items:center;gap:5px"><span style="font-size:.78rem;font-weight:bold">العدد:</span><input type="number" class="comp-piece-qty" data-idx="${idx}" min="1" max="${maxQ}" value="${maxQ}"></div></div>`;
+  document.getElementById('comp-pieces-selector').innerHTML=availablePieces.map((x,i)=>{
+    const {p,idx,maxQ}=x;
+    return `<div class="comp-piece-row"><label><input type="checkbox" class="comp-piece-chk" data-idx="${idx}" ${i===0?'checked':''}><span><b>#${idx+1}</b> — <span style="direction:ltr">${escapeHtml(p.len)} × ${escapeHtml(p.wid)}</span> (متاح: <b>${maxQ}</b>)</span></label><div style="display:flex;align-items:center;gap:5px"><span style="font-size:.78rem;font-weight:bold">العدد:</span><input type="number" class="comp-piece-qty" data-idx="${idx}" min="1" max="${maxQ}" value="${maxQ}"></div></div>`;
   }).join('');
   document.getElementById('comp-modal').style.display='flex';
 }
@@ -1866,28 +1975,48 @@ async function submitDirectCompensationOrder(){
   const checks=Array.from(document.querySelectorAll('#comp-pieces-selector .comp-piece-chk:checked'));
   if(!checks.length)return alert('اختر قطعة واحدة على الأقل للتعويض!');
   const selectedPieces=[];
+  const origBackup=JSON.parse(JSON.stringify(orig));
+  const pendingDeductions=[];
   checks.forEach(chk=>{
     const idx=parseInt(chk.dataset.idx,10),origPiece=orig.pieces[idx];if(!origPiece)return;
     const qtyInp=document.querySelector(`#comp-pieces-selector .comp-piece-qty[data-idx="${idx}"]`);
-    const maxQ=Math.max(1,parseInt(origPiece.qty)||1),q=Math.min(maxQ,Math.max(1,parseInt(toEnDigits(qtyInp&&qtyInp.value))||1));
+    const maxQ=Math.max(0,parseInt(origPiece.qty)||0);
+    if(maxQ<=0)return;
+    const q=Math.min(maxQ,Math.max(1,parseInt(toEnDigits(qtyInp&&qtyInp.value))||1));
     const len=parseFloat(origPiece.len)||0,wid=parseFloat(origPiece.wid)||0;
     selectedPieces.push({id:(Date.now()+idx).toString(),edge:origPiece.edge||'بدون',servicesTxt:origPiece.servicesTxt||'',sandCoverage:origPiece.sandCoverage||'',sandSide:origPiece.sandSide||'',notes:details?`${origPiece.notes?origPiece.notes+' | ':''}تعويض بدل ${reason}: ${details}`:(origPiece.notes||`تعويض بدل ${reason}`),len,wid,qty:q,area:((len*wid)/10000)*q,perimeter:(((len+wid)*2)/100)*q,requiredStages:Array.isArray(origPiece.requiredStages)&&origPiece.requiredStages.length?[...origPiece.requiredStages]:['قص','تحميل'],completedStages:[],stageDetails:{},stageProgress:{},isDone:false,isBroken:false});
+    pendingDeductions.push({idx,q,len,wid,origPiece});
   });
   if(!selectedPieces.length)return alert('تعذر تجهيز قطع التعويض.');
   const btn=document.getElementById('btn-submit-comp-order');isIssuingComp=true;btn.disabled=true;btn.innerText='جاري الإصدار...';
   try{
-    const newOid=String(await getFreshNextOrderIdFromServer());
+    const newOid=getNextCompensationOrderId(orig);
+    pendingDeductions.forEach(d=>{
+      const p=d.origPiece;
+      const oldQty=Math.max(0,parseInt(p.qty)||0);
+      if(p.originalQty===undefined)p.originalQty=oldQty;
+      const newQty=Math.max(0,oldQty-d.q);
+      p.qty=newQty;
+      p.area=((d.len*d.wid)/10000)*newQty;
+      p.perimeter=(((d.len+d.wid)*2)/100)*newQty;
+      if(!Array.isArray(p.compensatedRefs))p.compensatedRefs=[];
+      p.compensatedRefs.push({issuedOrderId:newOid,qty:d.q,reason,date:getEnglishDate()});
+    });
+
     const nRS=orig.rawSpecs?JSON.parse(JSON.stringify(orig.rawSpecs)):{};
-    nRS.isCompensationOrder=true;nRS.compReason=reason;nRS.compDetails=details;nRS.parentOrderId=orig.id;nRS.isPaused=false;nRS.gLoading=true;
+    nRS.isCompensationOrder=true;nRS.compReason=reason;nRS.compDetails=details;nRS.parentOrderId=getBaseOrderId(orig);nRS.isPaused=false;nRS.gLoading=true;
     const compOrder={id:newOid,cid:orig.cid,date:getEnglishDate(),orderType:orig.orderType||'sales',glassSpec:orig.glassSpec,rawSpecs:nRS,targetDepartments:[],images:[],pieces:selectedPieces,compensations:[],isArchived:false,isDelivered:false,isReady:false,creatorId:currentUser.id,creatorName:currentUser.name};
     if(!Array.isArray(orig.compensations))orig.compensations=[];
-    orig.compensations.push({id:`comp_${Date.now()}`,reason,details,status:'تم إصدار طلب جديد',issuedOrderId:newOid,items:selectedPieces.map((p,i)=>({pieceIndex:i,visualIndex:i+1,len:p.len,wid:p.wid,qty:p.qty,notes:p.notes}))});
+    orig.compensations.push({id:`comp_${Date.now()}`,reason,details,status:'تم إصدار طلب جديد',issuedOrderId:newOid,items:pendingDeductions.map(d=>({pieceIndex:d.idx,visualIndex:d.idx+1,len:d.len,wid:d.wid,qty:d.q,notes:d.origPiece.notes||''}))});
     const res=await saveOrdersToServer([orig,compOrder],15000);
-    if(!res.ok)return alert('تعذر إصدار طلب التعويض: '+res.message);
-    db.orders.push(compOrder);try{localStorage.setItem('sys_orders',JSON.stringify(db.orders))}catch(e){}
+    if(!res.ok){
+      Object.assign(orig,origBackup);
+      return alert('تعذر إصدار طلب التعويض: '+res.message);
+    }
+    db.orders.push(compOrder);safeStorageSet('local','sys_orders',JSON.stringify(db.orders));
     updateLastOrderIdIndicators();
     closeCompModal();currentOrdersSubTab='current';switchOrdersSubTab('current');refreshActiveViews();
-    alert(`تم إصدار الطلب رقم (${newOid}) تعويض بدل ${reason} تابع للطلب رقم (${orig.id}) ✓`);
+    alert(`تم إصدار الطلب رقم (${newOid}) تعويض بدل ${reason} وخصم القطع من الطلب الأساسي رقم (${orig.id}) ✓`);
   }finally{isIssuingComp=false;btn.disabled=false;btn.innerText='إصدار طلب التعويض الآن'}
 }
 
@@ -1975,7 +2104,7 @@ function renderEditOrderPieces(){
         <label style="display:inline-flex;align-items:center;gap:3px;margin:0"><input type="checkbox" ${req.includes('تركيب')?'checked':''} onchange="toggleEditPieceStage(${i},'install',this.checked)"> تركيب</label>
         <label style="display:inline-flex;align-items:center;gap:3px;margin:0"><input type="checkbox" ${req.includes('توصيل')?'checked':''} onchange="toggleEditPieceStage(${i},'delivery',this.checked)"> توصيل</label>
       </div>`:'';
-    return `<div class="edit-piece-card"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-weight:bold">#${i+1}</span><input type="number" value="${p.len}" placeholder="الطول" style="width:70px" onchange="editingOrderPieces[${i}].len=parseFloat(toEnDigits(this.value))||0"><span>×</span><input type="number" value="${p.wid}" placeholder="العرض" style="width:70px" onchange="editingOrderPieces[${i}].wid=parseFloat(toEnDigits(this.value))||0"><input type="number" value="${p.qty}" min="1" placeholder="العدد" style="width:60px" onchange="editingOrderPieces[${i}].qty=parseInt(toEnDigits(this.value))||1"><input type="text" value="${escapeAttr(p.notes||'')}" placeholder="ملاحظات" style="flex:1;min-width:95px" onchange="editingOrderPieces[${i}].notes=this.value"><button onclick="editingOrderPieces.splice(${i},1);renderEditOrderPieces()" style="width:auto;margin:0;background:#ef4444;padding:4px 8px">حذف</button></div>${perPieceControls}</div>`;
+    return `<div class="edit-piece-card"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-weight:bold">#${i+1}</span><input type="number" value="${p.len}" placeholder="الطول" style="width:70px" onchange="editingOrderPieces[${i}].len=parseFloat(toEnDigits(this.value))||0"><span>×</span><input type="number" value="${p.wid}" placeholder="العرض" style="width:70px" onchange="editingOrderPieces[${i}].wid=parseFloat(toEnDigits(this.value))||0"><input type="number" value="${p.qty}" min="0" placeholder="العدد" style="width:60px" onchange="editingOrderPieces[${i}].qty=Math.max(0,parseInt(toEnDigits(this.value))||0)"><input type="text" value="${escapeAttr(p.notes||'')}" placeholder="ملاحظات" style="flex:1;min-width:95px" onchange="editingOrderPieces[${i}].notes=this.value"><button onclick="editingOrderPieces.splice(${i},1);renderEditOrderPieces()" style="width:auto;margin:0;background:#ef4444;padding:4px 8px">حذف</button></div>${getPieceCompNoteHTML(p)}${perPieceControls}</div>`;
   }).join('');
 }
 function toggleEditPieceStage(idx,kind,checked){
@@ -2057,12 +2186,12 @@ async function saveEditedOrder(){
     }
 
     o.pieces=editingOrderPieces.map(p=>{
-      const l=parseFloat(p.len)||0,w=parseFloat(p.wid)||0,q=parseInt(p.qty)||1;
-      return {...p,area:((l*w)/10000)*q,perimeter:(((l+w)*2)/100)*q};
+      const l=parseFloat(p.len)||0,w=parseFloat(p.wid)||0,q=Math.max(0,parseInt(p.qty)||0);
+      return {...p,qty:q,area:((l*w)/10000)*q,perimeter:(((l+w)*2)/100)*q};
     });
     const res=await saveOrdersToServer([o],15000);
     if(!res.ok){Object.assign(o,backup);return alert('تعذر حفظ التعديل: '+res.message)}
-    try{localStorage.setItem('sys_orders',JSON.stringify(db.orders))}catch(e){}
+    safeStorageSet('local','sys_orders',JSON.stringify(db.orders));
     closeEditOrderModal();refreshActiveViews();alert(`تم حفظ تعديلات الطلب رقم (${oid}) بنجاح ✓`);
   }finally{isSavingEditOrder=false;btn.disabled=false;btn.innerText='حفظ التعديلات'}
 }
@@ -2100,23 +2229,40 @@ async function issueNewOrderFromComp(oid,cid,btn){
   let orig=db.orders.find(o=>String(o.id)===String(oid));if(!orig||!isOrderOwner(orig))return;
   let comp=orig.compensations.find(c=>String(c.id)===String(cid));if(!comp)return;
   let items=getCompItemsList(orig,comp);if(!items.length)return;
+  const origBackup=JSON.parse(JSON.stringify(orig));
   isIssuingComp=true;if(btn)btn.disabled=true;
   try{
-    let newOid=String(await getFreshNextOrderIdFromServer());
+    let newOid=getNextCompensationOrderId(orig);
     let newPieces=items.map((it,idx)=>{const l=parseFloat(it.len)||0,w=parseFloat(it.wid)||0,q=parseInt(it.qty)||1;return {id:(Date.now()+idx).toString(),servicesTxt:it.servicesTxt||'',notes:it.notes||'',len:l,wid:w,qty:q,area:((l*w)/10000)*q,perimeter:(((l+w)*2)/100)*q,requiredStages:it.requiredStages||['قص','تحميل'],completedStages:[],stageDetails:{},stageProgress:{},isDone:false,isBroken:false}});
-    let nRS=orig.rawSpecs?JSON.parse(JSON.stringify(orig.rawSpecs)):{};nRS.isCompensationOrder=true;nRS.compReason=comp.reason;nRS.parentOrderId=orig.id;nRS.gLoading=true;
+    items.forEach(it=>{
+      const pIdx=(it.pieceIndex!==undefined && orig.pieces[it.pieceIndex])?it.pieceIndex:orig.pieces.findIndex(op=>parseFloat(op.len)===parseFloat(it.len)&&parseFloat(op.wid)===parseFloat(it.wid));
+      const p=pIdx!==-1?orig.pieces[pIdx]:null;
+      if(!p)return;
+      const oldQty=Math.max(0,parseInt(p.qty)||0);
+      const deductQty=Math.min(oldQty,Math.max(1,parseInt(it.qty)||1));
+      if(p.originalQty===undefined)p.originalQty=oldQty;
+      const newQty=Math.max(0,oldQty-deductQty);
+      const l=parseFloat(p.len)||0,w=parseFloat(p.wid)||0;
+      p.qty=newQty;
+      p.area=((l*w)/10000)*newQty;
+      p.perimeter=(((l+w)*2)/100)*newQty;
+      if(!Array.isArray(p.compensatedRefs))p.compensatedRefs=[];
+      p.compensatedRefs.push({issuedOrderId:newOid,qty:deductQty,reason:comp.reason||'تعويض',date:getEnglishDate()});
+    });
+
+    let nRS=orig.rawSpecs?JSON.parse(JSON.stringify(orig.rawSpecs)):{};nRS.isCompensationOrder=true;nRS.compReason=comp.reason;nRS.parentOrderId=getBaseOrderId(orig);nRS.gLoading=true;
     let newOrder={id:newOid,cid:orig.cid,date:getEnglishDate(),orderType:orig.orderType||'sales',glassSpec:orig.glassSpec,rawSpecs:nRS,targetDepartments:[],images:[],pieces:newPieces,compensations:[],isArchived:false,isDelivered:false,isReady:false,creatorId:currentUser.id,creatorName:currentUser.name};
     comp.status='تم إصدار طلب جديد';comp.issuedOrderId=newOid;
     const res=await saveOrdersToServer([orig,newOrder],15000);
-    if(!res.ok)return alert('تعذر الإصدار: '+res.message);
-    db.orders.push(newOrder);try{localStorage.setItem('sys_orders',JSON.stringify(db.orders))}catch(e){}updateLastOrderIdIndicators();checkCompensations();refreshActiveViews();
-    alert(`تم إصدار طلب التعويض رقم (${newOid}) ✓`);
+    if(!res.ok){Object.assign(orig,origBackup);return alert('تعذر الإصدار: '+res.message)}
+    db.orders.push(newOrder);safeStorageSet('local','sys_orders',JSON.stringify(db.orders));updateLastOrderIdIndicators();checkCompensations();refreshActiveViews();
+    alert(`تم إصدار طلب التعويض رقم (${newOid}) وخصم القطع من الطلب الأساسي رقم (${orig.id}) ✓`);
   }finally{isIssuingComp=false;if(btn)btn.disabled=false}
 }
 async function rejectCompensation(oid,cid){
   let o=db.orders.find(x=>String(x.id)===String(oid));if(!o||!isOrderOwner(o))return;
   let c=o.compensations.find(x=>String(x.id)===String(cid));if(!c)return;
-  c.status='مرفوض';await saveOrdersToServer([o],12000);try{localStorage.setItem('sys_orders',JSON.stringify(db.orders))}catch(e){}checkCompensations();
+  c.status='مرفوض';await saveOrdersToServer([o],12000);safeStorageSet('local','sys_orders',JSON.stringify(db.orders));checkCompensations();
 }
 
 function setCutPrintSide(side){
@@ -2162,7 +2308,7 @@ function buildPreviewAndPrintForOrder(oid,keepIndex=false,focusTab='cut'){
   const spacerDeduct=getSpacerDeductionCm(order);
   let creatorName=order.creatorName?order.creatorName.split(' ').slice(0,2).join(' '):companyName,cNameShort=cName.split(' ').slice(0,2).join(' ');
   let infoCardsHtml=buildOrderInfoCards(order,creatorName,cNameShort,'preview','all'),layersStrip=buildMultiLayerStripHTML(order,'all');
-  let pausedBanner=getPausedBannerHTML(order),compBanner=getCompensationBannerHTML(order),sandBanner=getSandBannerHTML(order);
+  let pausedBanner=getPausedBannerHTML(order),compBanner=getCompensationBannerHTML(order),origCompBanner=getOriginalOrderCompBannerHTML(order),sandBanner=getSandBannerHTML(order);
   let activeStages=new Set(['الإنتاج']);if(order.orderType!=='labor')activeStages.add('قص');
   if(order.rawSpecs){if(order.rawSpecs.struct==='دبل فتراج')activeStages.add('دبل فتراج');if(order.rawSpecs.struct==='تربلكس')activeStages.add('تربلكس');if(hasOrderSecurit(order)){activeStages.add('فرن (دخول)');activeStages.add('فرن (خروج)')}}
   order.pieces.forEach(p=>p.requiredStages.forEach(s=>{const norm=(s==='رسم'||s==='رمل')?'رسم ورمل':s;if(norm!=='توصيل'&&norm!=='تحميل')activeStages.add(norm)}));
@@ -2172,21 +2318,32 @@ function buildPreviewAndPrintForOrder(oid,keepIndex=false,focusTab='cut'){
 
   let accTQ=0,accTA=0;
   let accPH=(order.pieces||[]).map((p,idx)=>{
-    accTQ+=p.qty;accTA+=getPieceMeasure(p,order,false);
-    return `<tr><td style="padding:5px">${idx+1}</td><td style="padding:5px;direction:ltr;font-weight:bold">${p.len}</td><td style="padding:5px;direction:ltr;font-weight:bold">${p.wid}</td><td style="padding:5px;color:#0f766e;font-weight:bold;background:#ccfbf1">${p.qty}</td><td style="padding:5px"></td><td style="padding:5px"></td></tr>`;
+    const q=Math.max(0,parseInt(p.qty)||0);
+    accTQ+=q;accTA+=getPieceMeasure(p,order,false);
+    const noteHtml=getPieceCompNoteHTML(p);
+    return `<tr class="${q===0?'comp-row-zero':''}"><td style="padding:5px">${idx+1}</td><td style="padding:5px;direction:ltr;font-weight:bold">${p.len}</td><td style="padding:5px;direction:ltr;font-weight:bold">${p.wid}</td><td class="no-strike" style="padding:5px;color:#0f766e;font-weight:bold;background:#ccfbf1">${q}${noteHtml?`<div>${noteHtml}</div>`:''}</td><td style="padding:5px"></td><td style="padding:5px"></td></tr>`;
   }).join('');
   const accTypeTag=order.orderType==='labor'?'أجور للغير':'طلب مبيعات';
-  previewPagesArray.push({title:'طلب\nالمحاسبة',type:'accounting',html:`${buildOrderCornerHeaderHTML(companyName,`طلب المحاسبة (${accTypeTag})`,'#0f766e',orderDate)}${pausedBanner}${compBanner}${infoCardsHtml}${layersStrip}${sandBanner}<div style="background:#f0fdfa;border:1.5px solid #0f766e;border-radius:6px;padding:6px;font-size:.86rem;font-weight:bold;color:#115e59;text-align:center;margin-bottom:7px">${escapeHtml(formatGlassSpec(order.glassSpec))}</div><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.88rem"><tr style="background:#0f766e;color:#fff"><th>الرقم</th><th>الطول</th><th>العرض</th><th>العدد</th><th>السعر</th><th>الإجمالي</th></tr>${accPH}</table>${buildSummaryRowHTML(accTQ,accTA,order,false)}`});
+  previewPagesArray.push({title:'طلب\nالمحاسبة',type:'accounting',html:`${buildOrderCornerHeaderHTML(companyName,`طلب المحاسبة (${accTypeTag})`,'#0f766e',orderDate)}${pausedBanner}${compBanner}${origCompBanner}${infoCardsHtml}${layersStrip}${sandBanner}<div style="background:#f0fdfa;border:1.5px solid #0f766e;border-radius:6px;padding:6px;font-size:.86rem;font-weight:bold;color:#115e59;text-align:center;margin-bottom:7px">${escapeHtml(formatGlassSpec(order.glassSpec))}</div><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.88rem"><tr style="background:#0f766e;color:#fff"><th>الرقم</th><th>الطول</th><th>العرض</th><th>العدد</th><th>السعر</th><th>الإجمالي</th></tr>${accPH}</table>${buildSummaryRowHTML(accTQ,accTA,order,false)}`});
 
-  // طلب تحميل دائم لجميع الطلبات (طلباتنا + أجور الغير)
   let lTQ=0,lTA=0;
-  let lPH=order.pieces.map((p,idx)=>{lTQ+=p.qty;lTA+=getPieceMeasure(p,order,false);return `<tr><td style="padding:5px">${idx+1}</td><td style="padding:5px;direction:ltr;font-weight:bold">${p.len}</td><td style="padding:5px;direction:ltr;font-weight:bold">${p.wid}</td><td style="padding:5px;color:#b91c1c;font-weight:bold;background:#fef3c7">${p.qty}</td><td style="padding:5px"></td></tr>`}).join('');
-  previewPagesArray.push({title:'طلب\nتحميل',type:'loading',html:`${buildOrderCornerHeaderHTML(companyName,'طلب تحميل','#d97706',orderDate)}${pausedBanner}${compBanner}${infoCardsHtml}${layersStrip}${getDeliveryRegionBoxHTML(order,'preview')}${sandBanner}<table style="width:100%;border-collapse:collapse;text-align:center;font-size:.88rem"><tr style="background:#92400e;color:#fff"><th>الرقم</th><th>الطول</th><th>العرض</th><th>العدد</th><th>✓</th></tr>${lPH}</table>${buildSummaryRowHTML(lTQ,lTA,order,false)}`});
+  let lPH=order.pieces.map((p,idx)=>{
+    const q=Math.max(0,parseInt(p.qty)||0);
+    lTQ+=q;lTA+=getPieceMeasure(p,order,false);
+    const noteHtml=getPieceCompNoteHTML(p);
+    return `<tr class="${q===0?'comp-row-zero':''}"><td style="padding:5px">${idx+1}</td><td style="padding:5px;direction:ltr;font-weight:bold">${p.len}</td><td style="padding:5px;direction:ltr;font-weight:bold">${p.wid}</td><td class="no-strike" style="padding:5px;color:#b91c1c;font-weight:bold;background:#fef3c7">${q}${noteHtml?`<div>${noteHtml}</div>`:''}</td><td style="padding:5px"></td></tr>`;
+  }).join('');
+  previewPagesArray.push({title:'طلب\nتحميل',type:'loading',html:`${buildOrderCornerHeaderHTML(companyName,'طلب تحميل','#d97706',orderDate)}${pausedBanner}${compBanner}${origCompBanner}${infoCardsHtml}${layersStrip}${getDeliveryRegionBoxHTML(order,'preview')}${sandBanner}<table style="width:100%;border-collapse:collapse;text-align:center;font-size:.88rem"><tr style="background:#92400e;color:#fff"><th>الرقم</th><th>الطول</th><th>العرض</th><th>العدد</th><th>✓</th></tr>${lPH}</table>${buildSummaryRowHTML(lTQ,lTA,order,false)}`});
 
   if(hasDeliveryOrInstall(order)){
     let dTQ=0,dTA=0;
-    let dPH=order.pieces.map((p,idx)=>{dTQ+=p.qty;dTA+=getPieceMeasure(p,order,false);return `<tr><td style="padding:5px">${idx+1}</td><td style="padding:5px;direction:ltr;font-weight:bold">${p.len}</td><td style="padding:5px;direction:ltr;font-weight:bold">${p.wid}</td><td style="padding:5px;color:red;font-weight:bold;background:#dbeafe">${p.qty}</td><td style="padding:5px"></td></tr>`}).join('');
-    previewPagesArray.push({title:'طلب\nتوصيل',type:'delivery',html:`${buildOrderCornerHeaderHTML(companyName,'طلب توصيل','#283593',orderDate)}${pausedBanner}${compBanner}${infoCardsHtml}${layersStrip}${getDeliveryRegionBoxHTML(order,'preview')}${sandBanner}<table style="width:100%;border-collapse:collapse;text-align:center;font-size:.88rem"><tr style="background:#1e3a8a;color:#fff"><th>الرقم</th><th>الطول</th><th>العرض</th><th>العدد</th><th>✓</th></tr>${dPH}</table>${buildSummaryRowHTML(dTQ,dTA,order,false)}`});
+    let dPH=order.pieces.map((p,idx)=>{
+      const q=Math.max(0,parseInt(p.qty)||0);
+      dTQ+=q;dTA+=getPieceMeasure(p,order,false);
+      const noteHtml=getPieceCompNoteHTML(p);
+      return `<tr class="${q===0?'comp-row-zero':''}"><td style="padding:5px">${idx+1}</td><td style="padding:5px;direction:ltr;font-weight:bold">${p.len}</td><td style="padding:5px;direction:ltr;font-weight:bold">${p.wid}</td><td class="no-strike" style="padding:5px;color:red;font-weight:bold;background:#dbeafe">${q}${noteHtml?`<div>${noteHtml}</div>`:''}</td><td style="padding:5px"></td></tr>`;
+    }).join('');
+    previewPagesArray.push({title:'طلب\nتوصيل',type:'delivery',html:`${buildOrderCornerHeaderHTML(companyName,'طلب توصيل','#283593',orderDate)}${pausedBanner}${compBanner}${origCompBanner}${infoCardsHtml}${layersStrip}${getDeliveryRegionBoxHTML(order,'preview')}${sandBanner}<table style="width:100%;border-collapse:collapse;text-align:center;font-size:.88rem"><tr style="background:#1e3a8a;color:#fff"><th>الرقم</th><th>الطول</th><th>العرض</th><th>العدد</th><th>✓</th></tr>${dPH}</table>${buildSummaryRowHTML(dTQ,dTA,order,false)}`});
   }
 
   let cutPageIndex=-1;
@@ -2198,23 +2355,29 @@ function buildPreviewAndPrintForOrder(oid,keepIndex=false,focusTab='cut'){
     const isCutStage=(stage==='قص'&&order.orderType!=='labor'),addCm=isCutStage?(cutAllowanceMm/10):0,activeLayerKey=(isCutStage&&layers.length===2)?cutPrintSide:'all';
     let sideTitle='';if(activeLayerKey!=='all'){const ly=layers.find(x=>x.key===activeLayerKey);if(ly)sideTitle=` — ${ly.thick} ${ly.color} (${ly.label})`}
     const cutStrip=isCutStage?buildMultiLayerStripHTML(order,activeLayerKey):layersStrip,cutInfo=isCutStage?buildOrderInfoCards(order,creatorName,cNameShort,'preview',activeLayerKey):infoCardsHtml,specText=isCutStage?getLayerSpecLabel(order,activeLayerKey):formatGlassSpec(order.glassSpec);
-    let pH=sp.map(x=>{let p=x.piece,dl=Math.round((parseFloat(p.len)+addCm)*10)/10,dw=Math.round((parseFloat(p.wid)+addCm)*10)/10;tQ+=p.qty;tA+=getPieceMeasure(p,order,isDoubleStage);return `<tr><td style="padding:5px">${x.originalIdx+1}</td><td style="padding:5px;direction:ltr;font-weight:bold">${dl}</td><td style="padding:5px;direction:ltr;font-weight:bold">${dw}</td><td style="padding:5px;color:red;font-weight:bold;background:#fee2e2">${p.qty}</td></tr>`}).join('');
-    const pageObj={title:`طلب\n${stage}${sideTitle}`,type:'stage',html:`${buildOrderCornerHeaderHTML(companyName,`طلب ${stage}${sideTitle}`,'#283593',orderDate)}${pausedBanner}${compBanner}${cutInfo}${cutStrip}${sandBanner}<div style="background:#fefce8;border:1.5px solid #f59e0b;border-radius:6px;padding:6px;font-size:.86rem;font-weight:bold;color:#854d0e;text-align:center;margin-bottom:7px">${escapeHtml(specText)}</div><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.88rem"><tr style="background:#1e3a8a;color:#fff"><th>الرقم</th><th>الطول</th><th>العرض</th><th>العدد</th></tr>${pH}</table>${buildSummaryRowHTML(tQ,tA,order,isDoubleStage)}`};
+    let pH=sp.map(x=>{
+      let p=x.piece,q=Math.max(0,parseInt(p.qty)||0),dl=Math.round((parseFloat(p.len)+addCm)*10)/10,dw=Math.round((parseFloat(p.wid)+addCm)*10)/10;
+      tQ+=q;tA+=getPieceMeasure(p,order,isDoubleStage);
+      const noteHtml=getPieceCompNoteHTML(p);
+      return `<tr class="${q===0?'comp-row-zero':''}"><td style="padding:5px">${x.originalIdx+1}</td><td style="padding:5px;direction:ltr;font-weight:bold">${dl}</td><td style="padding:5px;direction:ltr;font-weight:bold">${dw}</td><td class="no-strike" style="padding:5px;color:red;font-weight:bold;background:#fee2e2">${q}${noteHtml?`<div>${noteHtml}</div>`:''}</td></tr>`;
+    }).join('');
+    const pageObj={title:`طلب\n${stage}${sideTitle}`,type:'stage',html:`${buildOrderCornerHeaderHTML(companyName,`طلب ${stage}${sideTitle}`,'#283593',orderDate)}${pausedBanner}${compBanner}${origCompBanner}${cutInfo}${cutStrip}${sandBanner}<div style="background:#fefce8;border:1.5px solid #f59e0b;border-radius:6px;padding:6px;font-size:.86rem;font-weight:bold;color:#854d0e;text-align:center;margin-bottom:7px">${escapeHtml(specText)}</div><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.88rem"><tr style="background:#1e3a8a;color:#fff"><th>الرقم</th><th>الطول</th><th>العرض</th><th>العدد</th></tr>${pH}</table>${buildSummaryRowHTML(tQ,tA,order,isDoubleStage)}`};
     previewPagesArray.push(pageObj);if(isCutStage)cutPageIndex=previewPagesArray.length-1;
 
     if(isDoubleStage){
       let spTQ=0,spPerimeter=0;
       let spH=sp.map(x=>{
-        let p=x.piece;
+        let p=x.piece,q=Math.max(0,parseInt(p.qty)||0);
         let sl=Math.max(0,(parseFloat(p.len)||0)-spacerDeduct);
         let sw=Math.max(0,(parseFloat(p.wid)||0)-spacerDeduct);
-        spTQ+=p.qty;
-        spPerimeter+=(((sl+sw)*2)/100)*(parseInt(p.qty)||0);
-        return `<tr><td style="padding:5px">${x.originalIdx+1}</td><td style="padding:5px;direction:ltr;font-weight:bold;color:#b45309">${formatDim(sl)}</td><td style="padding:5px;direction:ltr;font-weight:bold;color:#b45309">${formatDim(sw)}</td><td style="padding:5px;color:red;font-weight:bold;background:#fef3c7">${p.qty}</td></tr>`;
+        spTQ+=q;
+        spPerimeter+=(((sl+sw)*2)/100)*q;
+        const noteHtml=getPieceCompNoteHTML(p);
+        return `<tr class="${q===0?'comp-row-zero':''}"><td style="padding:5px">${x.originalIdx+1}</td><td style="padding:5px;direction:ltr;font-weight:bold;color:#b45309">${formatDim(sl)}</td><td style="padding:5px;direction:ltr;font-weight:bold;color:#b45309">${formatDim(sw)}</td><td class="no-strike" style="padding:5px;color:red;font-weight:bold;background:#fef3c7">${q}${noteHtml?`<div>${noteHtml}</div>`:''}</td></tr>`;
       }).join('');
       const spDedNote=spacerDeduct>0?`تم خصم ${formatDim(spacerDeduct)} سم من الطول والعرض`:'بدون خصم (0 سم)';
       const spThick=(order.rawSpecs&&order.rawSpecs.spacer)?` — سماكة السبايسر: ${order.rawSpecs.spacer} ملم`:'';
-      previewPagesArray.push({title:'طلب\nسبايسر',type:'spacer',html:`${buildOrderCornerHeaderHTML(companyName,'طلب سبايسر (دبل)','#d97706',orderDate)}${pausedBanner}${compBanner}${infoCardsHtml}${layersStrip}<div style="background:#fef3c7;border:1.5px solid #d97706;border-radius:6px;padding:6px;font-size:.86rem;font-weight:bold;color:#92400e;text-align:center;margin-bottom:7px">${escapeHtml(spDedNote)}${escapeHtml(spThick)}</div><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.88rem"><tr style="background:#b45309;color:#fff"><th>الرقم</th><th>طول السبايسر (سم)</th><th>عرض السبايسر (سم)</th><th>العدد</th></tr>${spH}</table>${buildSummaryRowHTML(spTQ,spPerimeter,order,true,'إجمالي السبايسر (متر جر)')}`});
+      previewPagesArray.push({title:'طلب\nسبايسر',type:'spacer',html:`${buildOrderCornerHeaderHTML(companyName,'طلب سبايسر (دبل)','#d97706',orderDate)}${pausedBanner}${compBanner}${origCompBanner}${infoCardsHtml}${layersStrip}<div style="background:#fef3c7;border:1.5px solid #d97706;border-radius:6px;padding:6px;font-size:.86rem;font-weight:bold;color:#92400e;text-align:center;margin-bottom:7px">${escapeHtml(spDedNote)}${escapeHtml(spThick)}</div><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.88rem"><tr style="background:#b45309;color:#fff"><th>الرقم</th><th>طول السبايسر (سم)</th><th>عرض السبايسر (سم)</th><th>العدد</th></tr>${spH}</table>${buildSummaryRowHTML(spTQ,spPerimeter,order,true,'إجمالي السبايسر (متر جر)')}`});
     }
   });
 
@@ -2262,37 +2425,36 @@ function generateHiddenPrintContent(order,activeStages){
   const {totalQty:orderTotalQty,totalArea:orderTotalArea}=getOrderTotals(order);
   let pH='',ilH=savedLogo?`<img src="${savedLogo}" alt="${escapeAttr(companyName)}" class="invoice-logo-img">`:'';
   let cn=order.creatorName?order.creatorName.split(' ').slice(0,2).join(' '):companyName,cns=cName.split(' ').slice(0,2).join(' ');
-  let pIC=buildOrderInfoCards(order,cn,cns,'print','all'),pLS=buildMultiLayerStripHTML(order,'all'),pB=getPausedBannerHTML(order),cB=getCompensationBannerHTML(order),pSB=getSandBannerHTML(order),pRB=getDeliveryRegionBoxHTML(order,'print');
+  let pIC=buildOrderInfoCards(order,cn,cns,'print','all'),pLS=buildMultiLayerStripHTML(order,'all'),pB=getPausedBannerHTML(order),cB=getCompensationBannerHTML(order),oCB=getOriginalOrderCompBannerHTML(order),pSB=getSandBannerHTML(order),pRB=getDeliveryRegionBoxHTML(order,'print');
   let stagesSummary=getOrderStagesSummary(order),pStagesB=stagesSummary?`<div class="customer-stages-banner">مراحل الطلب: ${escapeHtml(stagesSummary)}</div>`:'';
 
   chunkArray(order.pieces||[],PRINT_ROWS_PER_A4).forEach((chunk,pi)=>{
     const partTag=pi>0?`<div class="page-part-tag">صفحة ${pi+1}</div>`:'';
-    pH+=`<div class="a4-page">${buildA4Header(companyName,ilH,'طلب زبون','#059669',orderDate)}${partTag}${pB}${cB}${pIC}${pLS}${pStagesB}${pSB}<div class="invoice-spec"><b>مواصفات الزجاج:</b> ${escapeHtml(formatGlassSpec(order.glassSpec))}</div><table class="invoice-table"><thead><tr><th>الرقم</th><th>الطول (سم)</th><th>العرض (سم)</th><th>العدد</th></tr></thead><tbody>`;
-    chunk.forEach(p=>{const idx=(order.pieces||[]).indexOf(p);pH+=`<tr><td>${idx+1}</td><td style="direction:ltr">${p.len}</td><td style="direction:ltr">${p.wid}</td><td style="color:red;font-weight:bold">${p.qty}</td></tr>`});
+    pH+=`<div class="a4-page">${buildA4Header(companyName,ilH,'طلب زبون','#059669',orderDate)}${partTag}${pB}${cB}${oCB}${pIC}${pLS}${pStagesB}${pSB}<div class="invoice-spec"><b>مواصفات الزجاج:</b> ${escapeHtml(formatGlassSpec(order.glassSpec))}</div><table class="invoice-table"><thead><tr><th>الرقم</th><th>الطول (سم)</th><th>العرض (سم)</th><th>العدد</th></tr></thead><tbody>`;
+    chunk.forEach(p=>{const idx=(order.pieces||[]).indexOf(p),q=Math.max(0,parseInt(p.qty)||0),noteHtml=getPieceCompNoteHTML(p);pH+=`<tr class="${q===0?'comp-row-zero':''}"><td>${idx+1}</td><td style="direction:ltr">${p.len}</td><td style="direction:ltr">${p.wid}</td><td class="no-strike" style="color:red;font-weight:bold">${q}${noteHtml?`<div>${noteHtml}</div>`:''}</td></tr>`});
     pH+=`</tbody></table>${buildSummaryRowHTML(orderTotalQty,orderTotalArea,order,false)}</div>`;
   });
 
   const accTypeTag=order.orderType==='labor'?'أجور للغير':'طلب مبيعات';
   chunkArray(order.pieces||[],PRINT_ROWS_PER_A4).forEach((chunk,pi)=>{
     const partTag=pi>0?`<div class="page-part-tag">صفحة ${pi+1}</div>`:'';
-    pH+=`<div class="a4-page">${buildA4Header(companyName,ilH,`طلب المحاسبة (${accTypeTag})`,'#0f766e',orderDate)}${partTag}${pB}${cB}${pIC}${pLS}${pSB}<div class="invoice-spec" style="border-right-color:#0f766e;background:#f0fdfa;color:#115e59"><b>مواصفات الزجاج:</b> ${escapeHtml(formatGlassSpec(order.glassSpec))}</div><table class="invoice-table"><thead><tr><th style="background:#0f766e!important">الرقم</th><th style="background:#0f766e!important">الطول (سم)</th><th style="background:#0f766e!important">العرض (سم)</th><th style="background:#0f766e!important">العدد</th><th style="background:#0f766e!important">السعر</th><th style="background:#0f766e!important">الإجمالي</th></tr></thead><tbody>`;
-    chunk.forEach(p=>{const idx=(order.pieces||[]).indexOf(p);pH+=`<tr><td>${idx+1}</td><td style="direction:ltr">${p.len}</td><td style="direction:ltr">${p.wid}</td><td style="color:#0f766e;font-weight:bold">${p.qty}</td><td></td><td></td></tr>`});
+    pH+=`<div class="a4-page">${buildA4Header(companyName,ilH,`طلب المحاسبة (${accTypeTag})`,'#0f766e',orderDate)}${partTag}${pB}${cB}${oCB}${pIC}${pLS}${pSB}<div class="invoice-spec" style="border-right-color:#0f766e;background:#f0fdfa;color:#115e59"><b>مواصفات الزجاج:</b> ${escapeHtml(formatGlassSpec(order.glassSpec))}</div><table class="invoice-table"><thead><tr><th style="background:#0f766e!important">الرقم</th><th style="background:#0f766e!important">الطول (سم)</th><th style="background:#0f766e!important">العرض (سم)</th><th style="background:#0f766e!important">العدد</th><th style="background:#0f766e!important">السعر</th><th style="background:#0f766e!important">الإجمالي</th></tr></thead><tbody>`;
+    chunk.forEach(p=>{const idx=(order.pieces||[]).indexOf(p),q=Math.max(0,parseInt(p.qty)||0),noteHtml=getPieceCompNoteHTML(p);pH+=`<tr class="${q===0?'comp-row-zero':''}"><td>${idx+1}</td><td style="direction:ltr">${p.len}</td><td style="direction:ltr">${p.wid}</td><td class="no-strike" style="color:#0f766e;font-weight:bold">${q}${noteHtml?`<div>${noteHtml}</div>`:''}</td><td></td><td></td></tr>`});
     pH+=`</tbody></table>${buildSummaryRowHTML(orderTotalQty,orderTotalArea,order,false)}</div>`;
   });
 
-  // طلب تحميل دائم لجميع الطلبات عند الطباعة
   chunkArray(order.pieces||[],PRINT_ROWS_PER_A4).forEach((chunk,pi)=>{
     const partTag=pi>0?`<div class="page-part-tag">صفحة ${pi+1}</div>`:'';
-    pH+=`<div class="a4-page">${buildA4Header(companyName,ilH,'طلب تحميل','#d97706',orderDate)}${partTag}${pB}${cB}${pIC}${pLS}${pRB}${pSB}<table class="invoice-table"><thead><tr><th>الرقم</th><th>الطول (سم)</th><th>العرض (سم)</th><th>العدد</th><th>تحميل</th><th>ملاحظات</th></tr></thead><tbody>`;
-    chunk.forEach(p=>{const idx=(order.pieces||[]).indexOf(p);pH+=`<tr><td>${idx+1}</td><td style="direction:ltr">${p.len}</td><td style="direction:ltr">${p.wid}</td><td style="color:#dc2626;font-weight:bold">${p.qty}</td><td></td><td>${escapeHtml(p.notes||'')}</td></tr>`});
+    pH+=`<div class="a4-page">${buildA4Header(companyName,ilH,'طلب تحميل','#d97706',orderDate)}${partTag}${pB}${cB}${oCB}${pIC}${pLS}${pRB}${pSB}<table class="invoice-table"><thead><tr><th style="background:#92400e!important">الرقم</th><th style="background:#92400e!important">الطول (سم)</th><th style="background:#92400e!important">العرض (سم)</th><th style="background:#92400e!important">العدد</th><th style="background:#92400e!important">✓</th></tr></thead><tbody>`;
+    chunk.forEach(p=>{const idx=(order.pieces||[]).indexOf(p),q=Math.max(0,parseInt(p.qty)||0),noteHtml=getPieceCompNoteHTML(p);pH+=`<tr class="${q===0?'comp-row-zero':''}"><td>${idx+1}</td><td style="direction:ltr">${p.len}</td><td style="direction:ltr">${p.wid}</td><td class="no-strike" style="color:#b91c1c;font-weight:bold">${q}${noteHtml?`<div>${noteHtml}</div>`:''}</td><td></td></tr>`});
     pH+=`</tbody></table>${buildSummaryRowHTML(orderTotalQty,orderTotalArea,order,false)}</div>`;
   });
 
   if(hasDeliveryOrInstall(order)){
     chunkArray(order.pieces||[],PRINT_ROWS_PER_A4).forEach((chunk,pi)=>{
       const partTag=pi>0?`<div class="page-part-tag">صفحة ${pi+1}</div>`:'';
-      pH+=`<div class="a4-page">${buildA4Header(companyName,ilH,'طلب توصيل','#1e3a8a',orderDate)}${partTag}${pB}${cB}${pIC}${pLS}${pRB}${pSB}<table class="invoice-table"><thead><tr><th>الرقم</th><th>الطول (سم)</th><th>العرض (سم)</th><th>العدد</th><th>تدقيق</th><th>ملاحظات</th></tr></thead><tbody>`;
-      chunk.forEach(p=>{const idx=(order.pieces||[]).indexOf(p);pH+=`<tr><td>${idx+1}</td><td style="direction:ltr">${p.len}</td><td style="direction:ltr">${p.wid}</td><td style="color:red;font-weight:bold">${p.qty}</td><td></td><td>${escapeHtml(p.notes||'')}</td></tr>`});
+      pH+=`<div class="a4-page">${buildA4Header(companyName,ilH,'طلب توصيل','#283593',orderDate)}${partTag}${pB}${cB}${oCB}${pIC}${pLS}${pRB}${pSB}<table class="invoice-table"><thead><tr><th>الرقم</th><th>الطول (سم)</th><th>العرض (سم)</th><th>العدد</th><th>✓</th></tr></thead><tbody>`;
+      chunk.forEach(p=>{const idx=(order.pieces||[]).indexOf(p),q=Math.max(0,parseInt(p.qty)||0),noteHtml=getPieceCompNoteHTML(p);pH+=`<tr class="${q===0?'comp-row-zero':''}"><td>${idx+1}</td><td style="direction:ltr">${p.len}</td><td style="direction:ltr">${p.wid}</td><td class="no-strike" style="color:red;font-weight:bold">${q}${noteHtml?`<div>${noteHtml}</div>`:''}</td><td></td></tr>`});
       pH+=`</tbody></table>${buildSummaryRowHTML(orderTotalQty,orderTotalArea,order,false)}</div>`;
     });
   }
@@ -2302,128 +2464,95 @@ function generateHiddenPrintContent(order,activeStages){
     let sp=[];order.pieces.forEach((p,idx)=>{let b=false;if(stage==='الإنتاج'||['قص','دبل فتراج','تربلكس','تركيب'].includes(stage))b=true;else if(stage.includes('فرن')){if(p.requiredStages.includes(stage)||p.requiredStages.includes('فرن')||hasOrderSecurit(order,p))b=true}else if(p.requiredStages.map(s=>(s==='رسم'||s==='رمل')?'رسم ورمل':s).includes(stage))b=true;if(b)sp.push({piece:p,originalIdx:idx})});
     if(!sp.length)return;
     const isDoubleStage=(stage==='دبل فتراج'&&isDoubleOrder(order));
-    let stQty=0,stArea=0;sp.forEach(x=>{stQty+=parseInt(x.piece.qty)||0;stArea+=getPieceMeasure(x.piece,order,isDoubleStage)});
     const isCutStage=(stage==='قص'&&order.orderType!=='labor'),addCm=isCutStage?(cutAllowanceMm/10):0,activeLayerKey=(isCutStage&&layers.length===2)?cutPrintSide:'all';
     let sideTitle='';if(activeLayerKey!=='all'){const ly=layers.find(x=>x.key===activeLayerKey);if(ly)sideTitle=` — ${ly.thick} ${ly.color} (${ly.label})`}
     const cutStrip=isCutStage?buildMultiLayerStripHTML(order,activeLayerKey):pLS,cutInfo=isCutStage?buildOrderInfoCards(order,cn,cns,'print',activeLayerKey):pIC,specText=isCutStage?getLayerSpecLabel(order,activeLayerKey):formatGlassSpec(order.glassSpec);
+    let stTotalQty=0,stTotalArea=0;
+    sp.forEach(x=>{stTotalQty+=Math.max(0,parseInt(x.piece.qty)||0);stTotalArea+=getPieceMeasure(x.piece,order,isDoubleStage)});
     chunkArray(sp,PRINT_ROWS_PER_A4).forEach((chunk,pi)=>{
       const partTag=pi>0?`<div class="page-part-tag">صفحة ${pi+1}</div>`:'';
-      pH+=`<div class="a4-page">${buildA4Header(companyName,ilH,`طلب ${stage}${sideTitle}`,'#1e3a8a',orderDate)}${partTag}${pB}${cB}${cutInfo}${cutStrip}${pSB}<div class="invoice-spec"><b>مواصفات الزجاج:</b> ${escapeHtml(specText)}</div><table class="invoice-table"><thead><tr><th>الرقم</th><th>الطول (سم)</th><th>العرض (سم)</th><th>العدد</th><th>ملاحظات</th></tr></thead><tbody>`;
-      chunk.forEach(x=>{let p=x.piece,dl=Math.round((parseFloat(p.len)+addCm)*10)/10,dw=Math.round((parseFloat(p.wid)+addCm)*10)/10;pH+=`<tr><td>${x.originalIdx+1}</td><td style="direction:ltr;font-weight:bold">${dl}</td><td style="direction:ltr;font-weight:bold">${dw}</td><td style="color:red;font-weight:bold">${p.qty}</td><td>${escapeHtml(p.notes||'')}</td></tr>`});
-      pH+=`</tbody></table>${buildSummaryRowHTML(stQty,stArea,order,isDoubleStage)}</div>`;
+      pH+=`<div class="a4-page">${buildA4Header(companyName,ilH,`طلب ${stage}${sideTitle}`,'#283593',orderDate)}${partTag}${pB}${cB}${oCB}${cutInfo}${cutStrip}${pSB}<div class="invoice-spec"><b>مواصفات الزجاج:</b> ${escapeHtml(specText)}</div><table class="invoice-table"><thead><tr><th>الرقم</th><th>الطول (سم)</th><th>العرض (سم)</th><th>العدد</th></tr></thead><tbody>`;
+      chunk.forEach(x=>{let p=x.piece,q=Math.max(0,parseInt(p.qty)||0),dl=Math.round((parseFloat(p.len)+addCm)*10)/10,dw=Math.round((parseFloat(p.wid)+addCm)*10)/10,noteHtml=getPieceCompNoteHTML(p);pH+=`<tr class="${q===0?'comp-row-zero':''}"><td>${x.originalIdx+1}</td><td style="direction:ltr">${dl}</td><td style="direction:ltr">${dw}</td><td class="no-strike" style="color:red;font-weight:bold">${q}${noteHtml?`<div>${noteHtml}</div>`:''}</td></tr>`});
+      pH+=`</tbody></table>${buildSummaryRowHTML(stTotalQty,stTotalArea,order,isDoubleStage)}</div>`;
     });
 
     if(isDoubleStage){
-      let spTQ=0,spPerimeter=0;
+      let spTotalQty=0,spTotalPerimeter=0;
       sp.forEach(x=>{
-        let p=x.piece;
+        let p=x.piece,q=Math.max(0,parseInt(p.qty)||0);
         let sl=Math.max(0,(parseFloat(p.len)||0)-spacerDeduct);
         let sw=Math.max(0,(parseFloat(p.wid)||0)-spacerDeduct);
-        spTQ+=parseInt(p.qty)||0;
-        spPerimeter+=(((sl+sw)*2)/100)*(parseInt(p.qty)||0);
+        spTotalQty+=q;
+        spTotalPerimeter+=(((sl+sw)*2)/100)*q;
       });
       const spDedNote=spacerDeduct>0?`تم خصم ${formatDim(spacerDeduct)} سم من الطول والعرض`:'بدون خصم (0 سم)';
       const spThick=(order.rawSpecs&&order.rawSpecs.spacer)?` — سماكة السبايسر: ${order.rawSpecs.spacer} ملم`:'';
       chunkArray(sp,PRINT_ROWS_PER_A4).forEach((chunk,pi)=>{
         const partTag=pi>0?`<div class="page-part-tag">صفحة ${pi+1}</div>`:'';
-        pH+=`<div class="a4-page">${buildA4Header(companyName,ilH,'طلب سبايسر (دبل)','#d97706',orderDate)}${partTag}${pB}${cB}${pIC}${pLS}<div class="invoice-spec" style="border-right-color:#d97706;background:#fef3c7;color:#92400e"><b>السبايسر:</b> ${escapeHtml(spDedNote)}${escapeHtml(spThick)}</div><table class="invoice-table"><thead><tr><th style="background:#b45309!important">الرقم</th><th style="background:#b45309!important">طول السبايسر (سم)</th><th style="background:#b45309!important">عرض السبايسر (سم)</th><th style="background:#b45309!important">العدد</th><th style="background:#b45309!important">ملاحظات</th></tr></thead><tbody>`;
-        chunk.forEach(x=>{
-          let p=x.piece;
-          let sl=Math.max(0,(parseFloat(p.len)||0)-spacerDeduct);
-          let sw=Math.max(0,(parseFloat(p.wid)||0)-spacerDeduct);
-          pH+=`<tr><td>${x.originalIdx+1}</td><td style="direction:ltr;font-weight:bold;color:#b45309">${formatDim(sl)}</td><td style="direction:ltr;font-weight:bold;color:#b45309">${formatDim(sw)}</td><td style="color:red;font-weight:bold">${p.qty}</td><td>${escapeHtml(p.notes||'')}</td></tr>`;
-        });
-        pH+=`</tbody></table>${buildSummaryRowHTML(spTQ,spPerimeter,order,true,'إجمالي السبايسر (متر جر)')}</div>`;
+        pH+=`<div class="a4-page">${buildA4Header(companyName,ilH,'طلب سبايسر (دبل)','#d97706',orderDate)}${partTag}${pB}${cB}${oCB}${pIC}${pLS}<div class="invoice-spec" style="border-right-color:#d97706;background:#fef3c7;color:#92400e"><b>مواصفات السبايسر:</b> ${escapeHtml(spDedNote)}${escapeHtml(spThick)}</div><table class="invoice-table"><thead><tr><th style="background:#b45309!important">الرقم</th><th style="background:#b45309!important">طول السبايسر (سم)</th><th style="background:#b45309!important">عرض السبايسر (سم)</th><th style="background:#b45309!important">العدد</th></tr></thead><tbody>`;
+        chunk.forEach(x=>{let p=x.piece,q=Math.max(0,parseInt(p.qty)||0),sl=Math.max(0,(parseFloat(p.len)||0)-spacerDeduct),sw=Math.max(0,(parseFloat(p.wid)||0)-spacerDeduct),noteHtml=getPieceCompNoteHTML(p);pH+=`<tr class="${q===0?'comp-row-zero':''}"><td>${x.originalIdx+1}</td><td style="direction:ltr;font-weight:bold;color:#b45309">${formatDim(sl)}</td><td style="direction:ltr;font-weight:bold;color:#b45309">${formatDim(sw)}</td><td class="no-strike" style="color:red;font-weight:bold">${q}${noteHtml?`<div>${noteHtml}</div>`:''}</td></tr>`});
+        pH+=`</tbody></table>${buildSummaryRowHTML(spTotalQty,spTotalPerimeter,order,true,'إجمالي السبايسر (متر جر)')}</div>`;
       });
     }
   });
 
-  pendingPrintQRs=[];
   const stickerEntries=buildOrderStickerEntries(order,layers.length===2?stickerPrintSide:'all');
-  if(stickerEntries.length){
-    pH+=`<div class="labels-page"><div class="labels-container">`;
-    stickerEntries.forEach((entry,idx)=>{
-      const qrId=`qr-prt-lbl-${order.id}-${idx}`;
-      pendingPrintQRs.push({id:qrId,token:entry.qrToken,size:150});
-      const brk=(idx<stickerEntries.length-1)?'page-break-after:always;break-after:page;':'';
-      pH+=`<div class="sticker-sheet-item" style="${brk}">${stickerCardHTML(order,cName,entry,qrId,companyName)}</div>`;
-    });
-    pH+=`</div></div>`;
-  }
-  document.getElementById('print-area').innerHTML=pH;
+  pendingPrintQRs=[];
+  let lh=`<div class="labels-page"><div class="labels-container">`;
+  stickerEntries.forEach((entry,idx)=>{const qrId=`qr-print-lbl-${order.id}-${idx}`;pendingPrintQRs.push({id:qrId,token:entry.qrToken,size:160});lh+=`<div class="sticker-sheet-item">${stickerCardHTML(order,cName,entry,qrId,companyName)}</div>`});
+  lh+=`</div></div>`;
+  document.getElementById('print-area').innerHTML=pH+lh;
   renderAllPendingQRs(pendingPrintQRs);
 }
-
 function executePrint(mode){
-  renderAllPendingQRs(pendingPrintQRs);
-  setPrintPageStyle(mode==='labels'?'labels':'sheets');
   document.body.classList.remove('standalone-print-mode','print-sheets-only','print-labels-only');
+  setPrintPageStyle(mode==='labels'?'labels':'sheets');
   if(mode==='sheets')document.body.classList.add('print-sheets-only');
-  if(mode==='labels')document.body.classList.add('print-labels-only');
-  const cleanup=()=>{document.body.classList.remove('print-sheets-only','print-labels-only');setPrintPageStyle('sheets')};
-  window.addEventListener('afterprint',cleanup,{once:true});
-  setTimeout(()=>{window.print();setTimeout(cleanup,1500)},120);
+  else if(mode==='labels')document.body.classList.add('print-labels-only');
+  renderAllPendingQRs(pendingPrintQRs);
+  setTimeout(()=>{window.print();setTimeout(()=>{document.body.classList.remove('print-sheets-only','print-labels-only');setPrintPageStyle('sheets')},1200)},120);
 }
 
+function generateOrderHTML(o,idx,isArc=false){
+  let cust=db.customers.find(c=>String(c.id)===String(o.cid))||{name:'غير محدد'};
+  let {totalQty:tQ,totalArea:tA}=getOrderTotals(o),paused=isOrderPaused(o);
+  let statusPill=`<span class="order-status-pill ${paused?'status-paused-pill':'status-active-pill'}">${paused?'واقف':'فعال'}</span>`;
+  let topMeta=`<div class="order-top-meta"><div class="order-num-wrap"><span class="order-num-label">رقم الطلب</span><span class="order-num-pill">${escapeHtml(o.id)}</span>${statusPill}</div><span class="order-date-pill"><span class="order-date-text">${escapeHtml(o.date||todayDateStr)}</span></span></div>`;
+  let cB=getCompensationBannerHTML(o),oCB=getOriginalOrderCompBannerHTML(o),sB=getSandBannerHTML(o);
+  let isCompOrder=isCompensationOrder(o);
+  let ownerActions=isOrderOwner(o)?`<button onclick="openFixedPreview('${escapeAttr(o.id)}')" style="background:#0284c7;padding:5px 7px;font-size:.78rem;margin:0">معاينة وطباعة</button>${!isArc?`<button onclick="openEditOrderModal('${escapeAttr(o.id)}')" style="background:#7c3aed;padding:5px 7px;font-size:.78rem;margin:0">تعديل</button>`:''}${!isCompOrder?`<button onclick="openCompModal('${escapeAttr(o.id)}')" style="background:#dc2626;padding:5px 7px;font-size:.78rem;margin:0">تعويض</button>`:''}<button onclick="toggleArchiveOrder('${escapeAttr(o.id)}')" style="background:${isArc?'#059669':'#475569'};padding:5px 7px;font-size:.78rem;margin:0">${isArc?'استعادة':'أرشفة'}</button>`:'';
+  let act=`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:7px">${ownerActions}</div>`;
+  let piecesHTML=(o.pieces||[]).map((p,i)=>{
+    const q=Math.max(0,parseInt(p.qty)||0);
+    const noteHtml=getPieceCompNoteHTML(p);
+    return `<div class="${q===0?'comp-row-zero':''}" style="background:#f8fafc;border:1px solid #e2e8f0;padding:4px 7px;border-radius:4px;margin-bottom:3px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.82rem"><div><b>#${i+1}</b> <span style="direction:ltr">${escapeHtml(p.len)}×${escapeHtml(p.wid)}</span> | <b class="no-strike" style="color:red">${q}</b>${noteHtml?`<div>${noteHtml}</div>`:''}</div><span style="color:#475569;font-size:.76rem">${escapeHtml(getPieceStagesLabel(o,p))}</span></div>`;
+  }).join('');
+  return `<div class="card" style="border-right:4px solid ${paused?'#dc2626':(isCompOrder?'#dc2626':(isArc?'#64748b':(o.orderType==='labor'?'#ca8a04':'#059669')))}">${topMeta}${cB}${oCB}<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:.86rem"><div><b>الزبون:</b> ${escapeHtml(cust.name)} | <b>القطع:</b> <b style="color:red">${tQ}</b> | <b>المساحة:</b> <b style="color:#059669">${formatAreaText(tA,o,false)}</b></div><div style="color:#64748b;font-size:.78rem">المنظم: ${escapeHtml(o.creatorName||'-')}</div></div><div style="font-size:.8rem;color:#334155;margin-top:3px"><b>المواصفات:</b> ${escapeHtml(formatGlassSpec(o.glassSpec))}</div>${sB}${getDeliveryRegionBoxHTML(o,'preview')}<div style="margin-top:6px">${piecesHTML}</div>${act}</div>`;
+}
 function renderMyOrdersTable(){
-  let term=(document.getElementById('search-my-orders').value||'').trim().toLowerCase();
-  let orders=sortOrdersDesc(getVisibleUserOrders().filter(o=>!o.isArchived));
-  if(term)orders=orders.filter(o=>{let cn=((db.customers.find(c=>String(c.id)===String(o.cid))||{}).name||'').toLowerCase();return String(o.id).includes(term)||cn.includes(term)||String(o.date||'').includes(term)});
-  document.getElementById('my-orders-container').innerHTML=orders.length?orders.map((o,i)=>generateOrderHTML(o,i,false)).join(''):'<p style="text-align:center;padding:15px">لا توجد طلبات حالية</p>';
+  let term=(document.getElementById('search-my-orders').value||'').toLowerCase().trim(),cont=document.getElementById('my-orders-container');
+  let list=sortOrdersDesc(getVisibleUserOrders().filter(o=>!o.isArchived));
+  if(term)list=list.filter(o=>{let c=db.customers.find(x=>String(x.id)===String(o.cid));return String(o.id).toLowerCase().includes(term)||(c&&c.name.toLowerCase().includes(term))||(o.date&&o.date.includes(term))});
+  cont.innerHTML=list.length?list.map((o,i)=>generateOrderHTML(o,i,false)).join(''):'<div style="text-align:center;padding:18px;color:#64748b;font-weight:bold">لا توجد طلبات حالية</div>';
+  updateOrdersSubTabCounts();
 }
 function renderArchiveOrdersTable(){
-  let term=(document.getElementById('search-archive-orders').value||'').trim().toLowerCase();
-  let orders=sortOrdersDesc(getVisibleUserOrders().filter(o=>o.isArchived));
-  if(term)orders=orders.filter(o=>{let cn=((db.customers.find(c=>String(c.id)===String(o.cid))||{}).name||'').toLowerCase();return String(o.id).includes(term)||cn.includes(term)||String(o.date||'').includes(term)});
-  document.getElementById('archive-orders-container').innerHTML=orders.length?orders.map((o,i)=>generateOrderHTML(o,i,true)).join(''):'<p style="text-align:center;padding:15px">الأرشيف فارغ</p>';
-}
-function refreshActiveViews(){
+  let term=(document.getElementById('search-archive-orders').value||'').toLowerCase().trim(),cont=document.getElementById('archive-orders-container');
+  let list=sortOrdersDesc(getVisibleUserOrders().filter(o=>o.isArchived));
+  if(term)list=list.filter(o=>{let c=db.customers.find(x=>String(x.id)===String(o.cid));return String(o.id).toLowerCase().includes(term)||(c&&c.name.toLowerCase().includes(term))||(o.date&&o.date.includes(term))});
+  cont.innerHTML=list.length?list.map((o,i)=>generateOrderHTML(o,i,true)).join(''):'<div style="text-align:center;padding:18px;color:#64748b;font-weight:bold">الأرشيف فارغ</div>';
   updateOrdersSubTabCounts();
-  updateLastOrderIdIndicators();
-  if(!document.getElementById('my-orders').classList.contains('hidden')){if(currentOrdersSubTab==='current')renderMyOrdersTable();else renderArchiveOrdersTable()}
-  if(!document.getElementById('customers').classList.contains('hidden'))renderCustomerProfile();
-  if(!document.getElementById('daily-report').classList.contains('hidden')){populateReportEmployees();renderDailyReport()}
-  checkCompensations();
-}
-function generateOrderHTML(order,idx,isArchive){
-  let cust=db.customers.find(c=>String(c.id)===String(order.cid))||{name:'غير محدد'},paused=isOrderPaused(order),isLab=order.orderType==='labor';
-  let {totalQty:tQ,totalArea:tA}=getOrderTotals(order);
-  const compB=getCompensationBannerHTML(order),pB=getPausedBannerHTML(order);
-  const editBtn=canEditOrder(order)?`<button onclick="openEditOrderModal('${escapeAttr(order.id)}')" style="background:#7c3aed;padding:5px 9px;font-size:.82rem;margin:0">تعديل</button>`:'';
-  const compBtn=isOrderOwner(order)?`<button onclick="openCompModal('${escapeAttr(order.id)}')" style="background:#dc2626;padding:5px 9px;font-size:.82rem;margin:0">تعويض</button>`:'';
-  return `<div class="card" style="border-right:5px solid ${isLab?'#ca8a04':(paused?'#dc2626':'#059669')};padding:9px;margin-bottom:9px">
-    <div class="order-top-meta">
-      <div class="order-num-wrap">
-        <span class="order-num-label">رقم الطلب:</span>
-        <span class="order-num-pill">${escapeHtml(order.id)}</span>
-        <span class="order-status-pill ${paused?'status-paused-pill':'status-active-pill'}">${paused?'واقف':'فعال'}</span>
-      </div>
-      <span class="order-date-pill"><span class="order-date-text">${escapeHtml(order.date||todayDateStr)}</span></span>
-    </div>
-    ${pB}${compB}
-    <div style="font-size:.9rem;font-weight:bold;margin-bottom:4px">الزبون: <span style="color:#059669">${escapeHtml(cust.name)}</span></div>
-    <div style="font-size:.84rem;color:#374151;margin-bottom:6px"><b>المواصفات:</b> ${escapeHtml(formatGlassSpec(order.glassSpec))}</div>
-    <div style="display:flex;justify-content:space-between;background:#f8fafc;padding:6px 8px;border-radius:6px;border:1px solid #e2e8f0;font-size:.84rem;font-weight:bold;margin-bottom:7px">
-      <span>القطع: <b style="color:#dc2626">${tQ}</b></span>
-      <span>المساحة: <b style="color:#059669">${formatAreaText(tA,order,false)}</b></span>
-    </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <button onclick="openFixedPreview('${escapeAttr(order.id)}')" style="background:#0284c7;padding:5px 10px;font-size:.82rem;flex:1;margin:0">معاينة وطباعة</button>
-      ${editBtn}
-      ${compBtn}
-      <button onclick="toggleArchiveOrder('${escapeAttr(order.id)}')" style="background:${isArchive?'#059669':'#475569'};padding:5px 10px;font-size:.82rem;margin:0">${isArchive?'إلغاء الأرشفة':'أرشفة'}</button>
-    </div>
-  </div>`;
 }
 async function toggleArchiveOrder(oid){
-  const o=db.orders.find(x=>String(x.id)===String(oid));if(!o||!isOrderOwner(o))return;
-  o.isArchived=!o.isArchived;
+  let o=db.orders.find(x=>String(x.id)===String(oid));if(!o||!isOrderOwner(o))return;
+  const prev=o.isArchived;o.isArchived=!o.isArchived;
   const res=await saveOrdersToServer([o],12000);
-  if(!res.ok){o.isArchived=!o.isArchived;return alert('تعذر تحديث الأرشفة: '+res.message)}
-  try{localStorage.setItem('sys_orders',JSON.stringify(db.orders))}catch(e){}
-  refreshActiveViews();
+  if(!res.ok){o.isArchived=prev;return alert('تعذر تحديث الأرشيف: '+res.message)}
+  safeStorageSet('local','sys_orders',JSON.stringify(db.orders));
+  if(currentOrdersSubTab==='current')renderMyOrdersTable();else renderArchiveOrdersTable();
 }
-initApp();
+function refreshActiveViews(){updateOrdersSubTabCounts();if(!document.getElementById('my-orders').classList.contains('hidden')){if(currentOrdersSubTab==='current')renderMyOrdersTable();else renderArchiveOrdersTable()}if(!document.getElementById('customers').classList.contains('hidden'))renderCustomerProfile();if(!document.getElementById('compensations-page').classList.contains('hidden'))checkCompensations();if(!document.getElementById('daily-report').classList.contains('hidden'))renderDailyReport()}
+window.addEventListener('DOMContentLoaded',initApp);
 </script>
 </body>
 </html>
